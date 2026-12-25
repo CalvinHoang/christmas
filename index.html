@@ -431,7 +431,7 @@ const GIFT=[
 ['A whole wheel from the cheese shop',[-5.4,2.3],b=>{b(-.75,0,-.6,1.5,.3,1.2,'#8a5a36',.3,.06);for(let x=-4;x<4;x++)for(let z=-4;z<4;z++){const d=(x+.5)**2+(z+.5)**2;if(d<16&&!(x>=1&&z>=1))b(x*.16,.3,z*.16,.16,.62,.16,d>10?'#ff9a2b':(x*3+z*5)%7===0?'#e8a82e':'#ffc933',.31,.03)}}],
 ['Lou put you on the menu',[6.2,-.6],b=>{b(-.7,0,-.1,.12,1.9,.12,'#8a5a36',.3);b(.58,0,-.1,.12,1.9,.12,'#8a5a36',.3);b(-.7,.5,0,1.4,1.45,.1,'#24302b',.35,.03);b(-.76,1.9,-.02,1.52,.12,.16,'#b37548',.3);for(const[y,w]of[[1.6,.9],[1.3,.6],[1.05,.8],[.8,.5]])b(-w/2,y,.1,w,.08,.03,'#f7f4ea',.1,.02);b(.3,.62,.1,.16,.16,.03,'#ffd046',.08,0)}]].map(([n,[x,z],f])=>{const m=model(f);m.position.set(x,0,z);m.scale.setScalar(1.15);m.rotation.y=.35;m.visible=false;scene.add(m);return{n,m}});
 // Only the three newest thank-yous are out at once, each in the open. A new one takes the oldest one's place.
-const GAT=[[1.3,3],[9,5.9],[-1.55,9.25]],slots=[null,null,null];let giftKey='';
+const GAT=[[-8.75,8.95],[-6.95,8.95],[-5.2,8.95]],slots=[null,null,null];let giftKey='';
 const lately=()=>{const o=[];for(let i=S.rp-1;i>=0&&i>=S.rp-14;i--)o.push(BACK[i%BACK.length][0]);for(let i=Math.min(6,S.lvl-1);i>=0;i--)o.push(i);return[...new Set(o)].slice(0,3)};
 function giftTick(dt){if(!VZ){const k=S.lvl+'/'+S.rp;if(k!==giftKey){const first=!giftKey;giftKey=k;const now=lately();slots.forEach((g0,i)=>{if(g0!==null&&!now.includes(g0))slots[i]=null});for(const n of now.slice().reverse())if(!slots.includes(n)){const i=slots.indexOf(null),m=GIFT[n].m;slots[i]=n;m.position.set(GAT[i][0],0,GAT[i][1]);if(!first&&mode==='yard'){GIFT[n].in=.5;puff(m.position.clone().add(V(0,.8,0)),['#ffd046','#ff8fb3','#fff'],16,{s:2.4,z:.12});tone(660,.12,'sine',.06);tone(880,.2,'sine',.05,0,.1)}}}}
  GIFT.forEach((q,i)=>{q.m.visible=!cs&&mode!=='menu'&&mode!=='party'&&slots.includes(i);if(q.in>0){q.in=Math.max(0,q.in-dt);const u=1-q.in/.5;q.m.scale.setScalar(1.15*(1-(1-u)**3*Math.cos(u*8)))}})}
@@ -1036,6 +1036,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 10:23 am',['Thank-yous now sit together in the corner of the yard, clear of the bridges.']],
 ['26 December 2026, 10:20 am',['A tidier yard. The three newest thank-yous are out at a time, and they change as you make more knives.']],
 ['26 December 2026, 10:17 am',['Every tool you own and have switched on now shows in the yard.']],
 ['26 December 2026, 10:11 am',['Fairer sandpaper. It no longer wears out from hanging off the edge or going over clean steel.']],
