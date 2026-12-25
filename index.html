@@ -136,6 +136,19 @@ const TL=Array.from({length:67},(_,i)=>new T3.Color(tempC(i/60)));
 const kMesh=()=>{const m=new T3.InstancedMesh(BOX,new T3.MeshLambertMaterial(),N);m.castShadow=true;m.frustumCulled=false;for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));return m};
 const KG=new T3.Group(),KM=kMesh();KG.add(KM);scene.add(KG);
 let K=null;const newK=keep=>({keep,gs:'flat',on:new Uint8Array(N),dw:new Float32Array(N),bev:new Float32Array(W),tm:new Float32Array(N),ht:new Float32Array(W),burn:new Uint8Array(W),T:new Float32Array(W).fill(25),scr:new Float32Array(N),deep:new Float32Array(N),dir:0,f:{},pol:new Float32Array(N),look:'cut',tint:'#c9a24a',h:['#b5652f','#b5652f'],pat:0,pin:'#ffd046',sc:{}});
+// Damascus: dm = [style, seed, how rough the hammering was 0-100]. Knives saved before styles existed have no dm and keep their old look.
+const DM=[['twist','Twist'],['ladder','Ladder'],['rain','Raindrop']],DC=['#344461','#9baec6','#eff7ff','#617087'];
+const hash=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+function damascus(x,y,dm){
+ if(!dm)return DC[(Math.floor(y+1.45*Math.sin(x*.42+y*.23)+.65*Math.sin(x*.91))+4)%4];
+ const[p,s,w]=dm,a=hash(s)*6.28,b=hash(s+1)*6.28,c=hash(s+2),wob=.5+w/45;
+ const n=wob*(Math.sin(x*.31+a)*.6+Math.sin(x*.17-y*.39+b)*.7);let f;
+ // Bands stay two or more voxels wide, or they turn to static.
+ if(p===0)f=x*(.36+c*.08)+y*.42+1.1*Math.sin(y*.5-x*.1+a)+n*.8;
+ else if(p===1){const l=8,u=Math.abs((((x+c*8+n*.5)%l+l)%l)/l-.5)*2;f=y*.55+2.6*u*u+n*.45}
+ else{let d=99;const gx=Math.floor(x/9),gy=Math.floor(y/7);for(let i=gx-1;i<=gx+1;i++)for(let j=gy-1;j<=gy+1;j++){const h=s%997+i*17+j*53,X=(i+.5+(hash(h)-.5)*.3+(j&1)*.5)*9,Y=(j+.5+(hash(h+3)-.5)*.3)*7;d=Math.min(d,Math.hypot(x-X,y-Y))}f=d*.8+n*.25}
+ return DC[((Math.floor(f)%4)+4)%4];
+}
 const hcol=(k,x,y)=>{const t=k.pat===1?(x>>1)&1:k.pat===2?((x>>1)+(y>>1))&1:k.pat===3?((x+y)>>1)&1:k.pat===4?(x>12?1:0):0;return k.h[t]};
 const isPin=(x,y)=>(x===5||x===10||x===15)&&(y===12||y===13);
 function paint(k=K,m=KM){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y),on=k.on[i]&&!(k.nh&&x<=HX);let h=.14;
@@ -143,12 +156,16 @@ if(on){const n=((x*37+y*91)%13)/13*.09;if(k.look==='cut')col.set(k.keep[i]?'#3f7
 else if(k.look==='done'&&x<=HX){col.set(isPin(x,y)?k.pin:hcol(k,x,y));h=isPin(x,y)?.56:.5}
 else if(k.look==='heat'){col.set('#4b4854');const T=k.T[x];if(x>HX-6&&T>470){c2.copy(HL[cl(Math.round((T-470)/8),0,79)]);col.lerp(c2,cl((T-470)/160))}}else{const p=k.pol[i],lo=k.lo?k.lo[x]:0;col.set(k.look==='raw'?'#747b88':'#4b4854');if(k.look==='temper')col.copy(TL[cl(Math.round(k.tm[i]*60),0,66)]);if(k.look==='polish'){col.lerp(c2.set(k.tint),.25)}if(p>0){c2.set((x+y*2)%17<3?'#ffffff':'#c3d2e0');col.lerp(c2,p)}
 if(x>HX){const d=y-lo,st=GS[k.gs]?k.gs:'flat',bh=Math.max(2,Math.round((SP-7+(7-Math.min(7,SP-(k.edge??7))))*GS[st][2])),b=cl(k.bev[x]),vis=k.look==='temper'||k.look==='heat'?.3:k.look==='sand'?.55:.92;if(lo>=0&&d<=Math.max(1,b*bh)&&b>.03){const sc=st==='serr'&&(x%4===0||x%4===3)&&d>1,dim=st==='granton'&&b>.8&&(x%5<2)&&d>=2&&d<=4;c2.set(sc?'#aebccb':dim?'#93a3b5':d===Math.round(b*bh)?'#ffffff':st==='hollow'&&d<bh*.6?'#c9d8e6':'#e3edf5');col.lerp(c2,vis*(d===0?1:.86));h-=.012*Math.max(0,4-d)*b}if(k.glint>0&&Math.abs(x-k.glint)<4&&lo>=0&&d<9)col.lerp(c2.set('#ffffff'),1-Math.abs(x-k.glint)/4);if(k.look==='raw'&&k.line&&d===bh&&lo>=0&&x%2)col.set('#ffd046');if(k.bev[x]>1.12&&d<2)col.lerp(c2.set('#ff7a2b'),cl((k.bev[x]-1.12)*6))}}
-if(x>HX&&((k.look==='cut'&&!k.keep[i])||k.look==='sand'||k.look==='done'||(k.look==='raw'&&!k.line))){
+if(x>HX&&((k.look==='cut'&&!k.keep[i])||k.look==='sand'||k.look==='polish'||k.look==='done'||(k.look==='raw'&&!k.line))){
  if(k.steel==='damascus'){
-  const band=Math.floor(y+1.45*Math.sin(x*.42+y*.23)+.65*Math.sin(x*.91));
-  col.lerp(c2.set(['#344461','#9baec6','#eff7ff','#617087'][(band+4)%4]),y===k.lo?.[x] ? .27 : .82);
+  // et is how much of the pattern the acid and cloth have revealed. Finished knives have none, so they show it all.
+  const e=k.et?k.et[i]:1;
+  if(k.ox&&e<1)col.lerp(c2.set((x*7+y*3)%5?'#30333a':'#3d3a38'),k.ox*.9*(1-e));
+  if(e>0)col.lerp(c2.set(damascus(x,y,k.dm)),(y===k.lo?.[x]?.27:.82)*e);
  }else if(k.steel==='stainless')col.lerp(c2.set((x+y)%12<3?'#ffffff':'#d1efff'),.48);
 }
+if(on&&k.steel&&k.steel!=='carbon'&&k.glint>0&&x>HX&&Math.abs(x-k.glint)<4)col.lerp(c2.set('#ffffff'),.85*(1-Math.abs(x-k.glint)/4));
+if(k.frost>0&&x>HX){const f=cl((k.frost*1.25-(k.tip-x)/(k.tip-HX)+n*2)*5);if(f>0)col.lerp(c2.set((x*5+y*3)%7<2?'#ffffff':'#c9ecfb'),f*.9)}
 col.multiplyScalar(1+n-.045);m.setColorAt(i,col)}m4.compose(V((x-W/2+.5)*U,h/2,-(y-H/2+.5)*U),q0,on?V(U,h,U):V(0,0,0));m.setMatrixAt(i,m4)}m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}
 const lows=k=>{k.lo=new Int8Array(W);k.edge=H;for(let x=0;x<W;x++){k.lo[x]=lowY(k.on,x);if(x>HX&&k.lo[x]>=0)k.edge=Math.min(k.edge,k.lo[x])}};
 // ---------- particles
@@ -185,13 +202,31 @@ const cooler=eskyModel(),pressY=pressFrame();
 cooler.position.set(4.6,0,4.7);cooler.scale.setScalar(.69);
 pressY.position.set(-2.4,1.8,4.45);pressY.scale.setScalar(.62);
 scene.add(cooler,pressY);
+// No esky yet? A tub of servo ice does the job.
+function iceModel(){return model(b=>{
+ b(-1.75,0,-.92,3.5,.2,1.84,'#c9403a',.25);
+ for(const z of [-.92,.8])b(-1.75,.2,z,3.5,1.15,.12,['#e2544c','#d94b44'],.28);
+ for(const x of [-1.75,1.63])b(x,.2,-.8,.12,1.15,1.6,'#d94b44',.28);
+ for(let i=0;i<10;i++)for(let j=0;j<4;j++)b(-1.55+i*.31,.95+((i*3+j*5)%4)*.07,-.72+j*.37,.27,.24,.27,['#dff4fb','#f6fdff','#c4e6f2'][(i+j)%3],.27);
+ b(-.75,.5,.93,1.5,.4,.05,'#fff',.2);b(-.5,.62,.98,1,.14,.03,'#2f7fc4',.14);
+})}
+function acidModel(){return model(b=>{
+ b(-2.3,0,-.8,4.6,.18,1.5,'#e9eef0',.3);
+ b(-2.3,.18,-.8,4.6,2.1,.12,['#e9eef0','#dfe6e9'],.35);
+ for(const x of [-2.3,2.18])b(x,.18,-.68,.12,2.1,1.3,'#dfe6e9',.35);
+ b(-2.36,2.24,-.84,4.72,.1,.16,'#fff',.35);
+ b(-2.3,.18,.62,4.6,.3,.08,'#e9eef0',.35);
+ b(2.6,0,-.4,.7,1.15,.7,'#6b3d12',.24);b(2.78,1.15,-.22,.34,.24,.34,'#fff',.17);b(2.68,.35,.31,.54,.4,.04,'#ffd046',.14);
+})}
+const iceY=iceModel();iceY.position.copy(cooler.position);iceY.scale.copy(cooler.scale);scene.add(iceY);
 function steelStage(s){
  const add=m=>{scene.add(m);g.ob.push(m);return m};
  const B=g.B=s==='cold'?V(4.6,3.4,4.7):V(-1.6,4,6);
  look(V(B.x,B.y+.65,B.z),V(.22,.65,1).normalize(),6.5,6);
  g.v=0;g.misses=0;
  if(s==='cold'){
-  g.box=add(eskyModel());g.box.position.set(B.x,B.y-1.5,B.z);g.box.userData.top.rotation.x=-.35;
+  g.dry=!!S.up.esky;g.box=add(g.dry?eskyModel():iceModel());g.box.position.set(B.x,B.y-1.5,B.z);if(g.dry)g.box.userData.top.rotation.x=-.35;
+  K.frost=0;K.tip=span().b;g.lo=g.dry?.55:.63;
   K.look='raw';K.line=0;paint();pose(V(B.x,B.y+1.6,B.z),0,.49);
   return;
  }
@@ -210,21 +245,38 @@ function hitBillet(){
  if(g.swing>0||g.hits===3*g.per)return;
  if(Math.abs(g.v-.5)>.18){g.misses++;tone(165,.1);pop('Wait for green');return}
  g.swing=.34;g.hits++;ring();buzz(18);
+ // Every hit nudges the pattern, so no two billets match.
+ {const o=g.v-.5;K.dm[1]=(K.dm[1]*31+Math.round(o*1e4)+5003)%99991;g.off=(g.off||0)+Math.abs(o);K.dm[2]=Math.round(cl(g.off/g.hits/.18)*100)}
+ if(g.hits%g.per===0){pop(4*2**(g.hits/g.per)+' layers');tone(70,.35,'sine',.22,38)}
  puff(g.B.clone().add(V(0,.6,0)),['#ffd046','#ff752b'],16,{s:2.6,life:.45});
 }
 function steelTick(dt){
  g.t+=dt;
  const B=g.B;
  if(mode==='cold'){
-  g.box.userData.top.rotation.x=lerp(g.box.userData.top.rotation.x,-1.85,cl(dt*8));
-  KG.position.y=lerp(KG.position.y,B.y+(P.d?.09:1.6),cl(dt*7));
-  if(Math.random()<.5)puff(V(B.x+rnd(1.4,-1.4),B.y+.17,B.z+.48),'#eeffff',2,{s:.5,g:.7,z:.19,life:1});
-  if(P.d)g.v=cl(g.v+dt*.35);
-  meter(true,g.v,.63,.85,0);
-  tip(Math.round(20-98*g.v)+' °C',g.v>.85?'Let go to retry':g.v>=.63?'Let go!':'Hold to chill the blade');
+  if(g.dry)g.box.userData.top.rotation.x=lerp(g.box.userData.top.rotation.x,-1.85,cl(dt*8));
+  KG.position.y=lerp(KG.position.y,B.y+(P.d&&!g.end?.09:1.6),cl(dt*7));
+  if(Math.random()<(g.dry?.5:.12))puff(V(B.x+rnd(1.4,-1.4),B.y+.17,B.z+.48),'#eeffff',g.dry?2:1,{s:.5,g:.7,z:.19,life:1});
+  if(g.dry){const f=Math.max(K.frost,cl(g.v/.8));if(f!==K.frost){K.frost=f;paint()}}
+  if(g.end){
+   // Lift it out slowly through the fog before the score.
+   noise(.03*g.end,5200);if(Math.random()<.8)puff(V(KG.position.x+rnd(1.5,-1.5),KG.position.y,B.z+.3),['#fff','#dff6ff'],2,{s:.4,g:2.2,up:.1,z:.24,life:1.5});
+   g.end-=dt;if(g.end<=0){g.end=0;return grade('cold',Math.max(.6,1-.05*g.misses))}
+   return;
+  }
+  if(P.d){
+   g.v=cl(g.v+dt*(g.dry?.3:.35));noise(g.dry?.035:.05,g.dry?420:900);
+   g.ck=(g.ck??.3)-dt;if(g.ck<=0){g.ck=rnd(.5,.16);tone(rnd(3600,2200),.05,g.dry?'triangle':'square',g.dry?.06:.02,900);if(g.dry)buzz(5)}
+  }else noise(0);
+  meter(true,g.v,g.lo,.85,0);
+  tip(Math.round(20-(g.dry?98:45)*g.v)+' °C',g.v>.85?'Let go to retry':g.v>=g.lo?'Let go!':g.dry?'Hold it in the dry ice and watch the frost':'Hold it down in the ice');
   if(!P.d&&g.v){
-   if(g.v>=.63&&g.v<=.85){meter(false);return grade('cold',Math.max(.6,1-.05*g.misses))}
-   g.misses++;g.v=0;pop('Another dip!');
+   if(g.v>=g.lo&&g.v<=.85){
+    meter(false);
+    if(!g.dry)return grade('cold',Math.max(.6,1-.05*g.misses));
+    tip('Frozen solid');shing(.8);g.end=1.3;return;
+   }
+   g.misses++;g.v=0;K.frost=0;paint();pop('Another dip!');
   }
   return;
  }
@@ -242,6 +294,61 @@ function steelTick(dt){
  if(!g.swing&&g.hits===3*g.per){meter(false);grade('forge',Math.max(.6,1-.05*g.misses))}
 }
 
+// Etching: dunk the dull blade, then wipe the black off to find the pattern.
+function etchStart(){
+ K.look='polish';K.pol.fill(1);K.et=new Float32Array(N);K.ox=0;lows(K);paint();
+ const B=g.B=V(-1.6,4.2,-1.8);g.ph=0;g.v=0;g.n=0;for(let i=0;i<N;i++)if(K.on[i]&&i%W>HX)g.n++;
+ const add=m=>{scene.add(m);g.ob.push(m);return m};
+ g.tub=add(acidModel());g.tub.position.set(B.x,B.y-2.6,B.z);
+ g.liq=add(new T3.Mesh(BOX,new T3.MeshLambertMaterial({color:'#a8641c',transparent:true,opacity:.42})));
+ g.liq.position.set(B.x,B.y-1.55,B.z-.02);g.liq.scale.set(4.34,1.75,1.22);
+ pose(V(B.x,B.y+1,B.z),1,.6);look(V(B.x,B.y-.5,B.z),FRONT,7,6);
+}
+function etchTick(dt){
+ g.t+=dt;const B=g.B;
+ if(g.ph===0){
+  const dn=P.d&&g.v<1;KG.position.y=lerp(KG.position.y,B.y+(dn?-1.55:1),1-Math.exp(-dt*7));
+  const inn=KG.position.y<B.y-1;
+  if(inn&&dn){
+   g.v=cl(g.v+dt*.42);K.ox=g.v;paint();noise(.05+.02*Math.sin(g.t*23),4600);
+   puff(V(B.x+rnd(1.9,-1.9),B.y-.7,B.z+.5),['#ffe2b0','#fff','#d9a05a'],1,{s:.35,g:-1.2,z:.1,life:.8});
+   if(Math.random()<.12)buzz(4);
+  }else noise(0);
+  meter(true,-1,0,0,g.v);
+  tip('Acid bath',g.v>=1?'':g.v>0?'Fizzing nicely. Keep it under':'Hold to lower the blade in');
+  if(g.v>=1&&KG.position.y>B.y+.7){
+   g.ph=1;noise(0);meter(false);for(const o of g.ob)o.visible=false;
+   pose(CB,0);look(CB,FLAT,7.3,6.6);P.d=false;g.lc=null;pad.visible=true;pad.position.set(CB.x+2,CB.y+.4,CB.z+1.5);
+   tone(200,.3,'triangle',.08,120);
+  }
+  return;
+ }
+ if(g.ph===2){
+  // One streak of light down the finished pattern.
+  g.gl+=dt*34;K.glint=g.gl;paint();
+  if(g.gl>W+6){K.glint=-9;paint();mode='wait';K.sc.etch=1;setTimeout(next,1100)}
+  return;
+ }
+ tip('Wipe it clean','Rub the black off and see what you made.');
+ const c=cell(0);
+ if(c){
+  pad.position.set(c.w.x,c.w.y+(P.d?.08:.35),c.w.z);
+  if(P.d){
+   const a=g.lc||c,L=Math.hypot(c.x-a.x,c.y-a.y),n=Math.max(1,Math.ceil(L));let hit=0;
+   for(let k=0;k<=n;k++){const X=lerp(a.x,c.x,k/n),Y=lerp(a.y,c.y,k/n);
+    for(let y=Math.max(0,Math.ceil(Y-3));y<=Math.min(H-1,Y+3);y++)for(let x=Math.max(HX+1,Math.ceil(X-3));x<=Math.min(W-1,X+3);x++){const i=ix(x,y);if(K.on[i]&&K.et[i]<1&&Math.hypot(x-X,y-Y)<=3.1){K.et[i]=Math.min(1,K.et[i]+.5);hit=1}}}
+   g.lc=c;noise(L>.2?.06:0,1900);
+   if(hit){puff(cw(c.x,c.y),['#30333a','#5a4a3a'],1,{s:1,z:.07,life:.5});paint()}
+  }else noise(0);
+ }
+ let f=0;for(let i=0;i<N;i++)if(K.on[i]&&i%W>HX)f+=K.et[i];f/=g.n;meter(true,-1,0,0,f);
+ const note=Math.floor(f*6);if(note>(g.note||0)){g.note=note;tone([392,440,523,587,659,784][note-1]||784,.35,'sine',.07)}
+ if(f>=.94){
+  K.et.fill(1);K.ox=0;paint();noise(0);meter(false);tip('');acts([]);pad.visible=false;
+  g.ph=2;g.gl=HX;shing(1.1);jing();buzz(30);pop(DM[K.dm[0]][1]+'!');
+ }
+}
+
 // ---------- game data
 const ORD=[
 ['paring','Nan','My old one couldn’t cut warm butter. Something small for the mangoes, love.',110],
@@ -254,12 +361,12 @@ const ORD=[
 ['santoku','You','Eight orders done, and you still use the blunt one from the second drawer. Make yourself a good one.',250]];
 const STEEL={
  carbon:['Carbon steel',0,1,'The backyard classic.'],
- stainless:['Stainless steel',30,1.5,'Chill it in the esky after quenching.'],
- damascus:['Damascus steel',75,2,'Forge a striped billet before cutting.']
+ stainless:['Stainless steel',30,1.5,'Stays bright. Goes on ice after quenching.'],
+ damascus:['Damascus steel',75,2,'Forge the layers, then etch out a pattern nobody else has.']
 };
 const steelOf=k=>k.steel==='damascus'||k.steel==='stainless'?k.steel:'carbon';
 let reserved=0;
-const UP={esky:['Dry ice esky',150,'Unlock stainless steel. No room for drinks.'],press:['Hydraulic press',250,'Forge Damascus in three hits instead of six.'],saw:['Metal bandsaw',90,'A bigger green zone, and a faster cut.'],belt:['2×72 belt grinder',160,'Takes off more steel and runs cooler.'],tank:['Steel quench tank',80,'Right beside the furnace, so the blade loses less heat on the way.'],kiln:['Heat treat kiln',220,'Holds a steady heat, so you can’t cook the steel.'],buff:['Bench polisher',110,'Cuts scratches faster, with two extra sheets.'],clamp:['Ball-peen hammer',90,'Drives each pin in fewer taps.'],fest:['Festoon lights',50,'Completely useless. Looks great.']};
+const UP={esky:['Dry ice esky',150,'Stainless gets frost, fog and a bigger green zone. No room for drinks.'],press:['Hydraulic press',250,'Forge Damascus in three hits instead of six.'],saw:['Metal bandsaw',90,'A bigger green zone, and a faster cut.'],belt:['2×72 belt grinder',160,'Takes off more steel and runs cooler.'],tank:['Steel quench tank',80,'Right beside the furnace, so the blade loses less heat on the way.'],kiln:['Heat treat kiln',220,'Holds a steady heat, so you can’t cook the steel.'],buff:['Bench polisher',110,'Cuts scratches faster, with two extra sheets.'],clamp:['Ball-peen hammer',90,'Drives each pin in fewer taps.'],fest:['Festoon lights',50,'Completely useless. Looks great.']};
 const HAN=[['Red gum','#a8442a'],['Blackwood','#6b3f26'],['Huon pine','#e5b64f'],['Ebony','#2b2430'],['Bone','#f3ead6'],['Ocean resin','#1f9ed1'],['Pink resin','#ff6fa5'],['Lime resin','#8ede3c'],['Orange resin','#ff7a2b'],['Purple resin','#7d4fe0']],PATS=['Plain','Stripes','Check','Diagonal','Two-tone'],PINS=['#ffd046','#dfe6ee','#d9743a'];
 const NA=['Mango','Sunday','Backyard','Thunder','Lemon','Barbecue','Ragdoll','Magpie','Bindi','Snag','Esky','Pavlova'],NB=['Menace','Whisperer','Destroyer','Express','Special','Legend','Wrangler','Supreme','Bandit','Zinger'];
 let S={v:1,cash:0,lvl:0,up:{},kn:[],made:0};const key='bladesmith1';
@@ -270,6 +377,9 @@ function save(){
   if(!readable||localStorage.getItem(key)!==lastSave)throw Error();
   if(lastSave!==null&&localStorage.getItem(key+'.beforeSteel')===null)
    localStorage.setItem(key+'.beforeSteel',lastSave);
+  // A second untouched copy, taken before the first write from the etching update.
+  if(lastSave!==null&&localStorage.getItem(key+'.beforeEtch')===null)
+   localStorage.setItem(key+'.beforeEtch',lastSave);
   const raw=JSON.stringify(S);
   localStorage.setItem(key,raw);
   lastSave=raw;
@@ -279,9 +389,10 @@ function save(){
   return false;
  }
 }
-function restore(o){if(!o||o.v!==1||!Array.isArray(o.kn))return;const hx=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#b5652f';S={v:1,cash:Math.max(0,+o.cash||0),lvl:cl(o.lvl|0,0,8),made:o.made|0,up:Object.fromEntries(Object.keys(UP).filter(k=>o.up&&o.up[k]).map(k=>[k,1])),kn:o.kn.filter(k=>typeof k.on==='string'&&k.on.length===N).slice(-60).map(k=>({on:k.on,h:[hx(k.h?.[0]),hx(k.h?.[1])],pat:cl(k.pat|0,0,4),pin:hx(k.pin),name:String(k.name).slice(0,28),q:cl(+k.q||0),gs:GS[k.gs]?k.gs:'flat',...(steelOf(k)==='carbon'?{}:{steel:k.steel})}))};return true}
+const okDm=k=>steelOf(k)==='damascus'&&Array.isArray(k.dm)&&k.dm.length===3&&k.dm.every(Number.isInteger)&&k.dm[0]>=0&&k.dm[0]<3&&k.dm[1]>=0&&k.dm[2]>=0&&k.dm[2]<=100;
+function restore(o){if(!o||o.v!==1||!Array.isArray(o.kn))return;const hx=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#b5652f';S={v:1,cash:Math.max(0,+o.cash||0),lvl:cl(o.lvl|0,0,8),made:o.made|0,up:Object.fromEntries(Object.keys(UP).filter(k=>o.up&&o.up[k]).map(k=>[k,1])),kn:o.kn.filter(k=>typeof k.on==='string'&&k.on.length===N).slice(-60).map(k=>({on:k.on,h:[hx(k.h?.[0]),hx(k.h?.[1])],pat:cl(k.pat|0,0,4),pin:hx(k.pin),name:String(k.name).slice(0,28),q:cl(+k.q||0),gs:GS[k.gs]?k.gs:'flat',...(steelOf(k)==='carbon'?{}:{steel:k.steel}),...(okDm(k)?{dm:k.dm.slice()}:{})}))};return true}
 // rack
-const RK=[];function rack(){RK.splice(0).forEach(m=>{scene.remove(m);m.material.dispose();m.dispose?.()});S.kn.slice(-10).forEach((k,i)=>{const m=kMesh(),o=newK(null);for(let j=0;j<N;j++)o.on[j]=+k.on[j];Object.assign(o,{h:k.h,pat:k.pat,pin:k.pin,gs:k.gs,steel:steelOf(k),look:'done'});o.bev.fill(1);o.pol.fill(1);lows(o);paint(o,m);m.scale.setScalar(.66);m.rotation.set(Math.PI/2,0,0);const g=new T3.Group();g.add(m);g.rotation.y=Math.PI/2;g.position.set(-9.42,3.55-(i%5)*.68,i<5?.6:-4.1);scene.add(g);g.material=m.material;RK.push(g)})}
+const RK=[];function rack(){RK.splice(0).forEach(m=>{scene.remove(m);m.material.dispose();m.dispose?.()});S.kn.slice(-10).forEach((k,i)=>{const m=kMesh(),o=newK(null);for(let j=0;j<N;j++)o.on[j]=+k.on[j];Object.assign(o,{h:k.h,pat:k.pat,pin:k.pin,gs:k.gs,steel:steelOf(k),dm:k.dm,look:'done'});o.bev.fill(1);o.pol.fill(1);lows(o);paint(o,m);m.scale.setScalar(.66);m.rotation.set(Math.PI/2,0,0);const g=new T3.Group();g.add(m);g.rotation.y=Math.PI/2;g.position.set(-9.42,3.55-(i%5)*.68,i<5?.6:-4.1);scene.add(g);g.material=m.material;RK.push(g)})}
 const ups0=()=>{const h=!['heat','grind','chop','stack'].includes(cs);bucket.visible=!S.up.tank&&h;tank.visible=!!S.up.tank&&h;gr1.visible=!S.up.belt;gr2.visible=!!S.up.belt};const ups=()=>{const u=S.up;ups0();saw2.visible=!!u.saw;kiln.visible=!!u.kiln;buff.visible=!!u.buff;fest.visible=!!u.fest;bucket.position.set(4.05,0,8.7);tank.position.set(3.5,0,8.7);$('cash').textContent='$'+(S.cash-reserved)};
 // ---------- camera and flow
 const ISO=V(1,.88,1).normalize(),FLAT=V(.1,1,.62).normalize(),FRONT=V(.12,.3,1).normalize();
@@ -290,9 +401,9 @@ const look=(t,d,w,h)=>{D.t.copy(t);D.d.copy(d);D.w=w;D.h=h};
 const wide=()=>innerWidth>=800&&innerWidth>innerHeight,hero=p=>wide()?look(V(p.x+2.6,p.y-.4,p.z),FRONT,13,8.5):look(V(p.x,p.y-Math.min(5.2,8.3*innerHeight/innerWidth/2-2.6),p.z),FRONT,8.3,8);
 const yard=()=>look(V(-.4,1,-.2),ISO,26.5,22);
 const AT={cut:V(-1.6,2.3,-3.9),grind:V(-5.2,2.2,2.2),heat:V(5.9,1.6,9.7),temper:V(4.5,2.5,-4.5),polish:V(-1.6,2.3,-3.9),handle:V(-1.6,2.3,-3.9),chop:V(2,3.4,7)};
-const STAND={forge:[-2.4,3.4],cold:[4.6,3.3],cut:[-1.6,-2.35],grind:[-4.5,5.9],heat:[4.7,6.7],temper:[4.6,-3.8],polish:[-1.6,-2.35],handle:[-1.6,-2.1],chop:[-1.8,8.4]};
-const PIN={forge:V(-2.4,2.6,4.7),cold:V(4.6,2,4.7),cut:V(-1.6,3.2,-4),grind:V(-7,4.6,5.9),heat:V(5.9,3.2,8.2),temper:V(4.5,3.4,-6.2),chop:V(-3.4,2.2,8.6)};
-const SEQ=['cut','grind','heat','polish','handle','chop'],GO={forge:'To the anvil',cold:'Open the esky',cut:'To the bench',grind:'Into the shed',heat:'Light the furnace',temper:'Grab the torch',chop:'Show it off'};
+const STAND={etch:[-1.6,-2.35],forge:[-2.4,3.4],cold:[4.6,3.3],cut:[-1.6,-2.35],grind:[-4.5,5.9],heat:[4.7,6.7],temper:[4.6,-3.8],polish:[-1.6,-2.35],handle:[-1.6,-2.1],chop:[-1.8,8.4]};
+const PIN={etch:V(-1.6,3.2,-4),forge:V(-2.4,2.6,4.7),cold:V(4.6,2,4.7),cut:V(-1.6,3.2,-4),grind:V(-7,4.6,5.9),heat:V(5.9,3.2,8.2),temper:V(4.5,3.4,-6.2),chop:V(-3.4,2.2,8.6)};
+const SEQ=['cut','grind','heat','polish','handle','chop'],GO={forge:'To the anvil',cold:'Chill it',etch:'Mix the acid',cut:'To the bench',grind:'Into the shed',heat:'Light the furnace',temper:'Grab the torch',chop:'Show it off'};
 let mode='title',step=0,ord=null,g={},walk=null,P={x:0,y:0,d:false,t:'mouse',lx:0,ly:0};
 const tip=(h,t='')=>{$('tip').innerHTML=h?`<span class="b">${h}</span>${t}`:''},acts=l=>{$('act').innerHTML='';l.forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=()=>{audio();f()};$('act').append(b)})};
 const pop=t=>{const e=$('pop');e.textContent=t;e.className='b';void e.offsetWidth;e.className='b on'};
@@ -309,27 +420,37 @@ function begin(keep,o,wasDesign){
 
  mode='menu';tip('');acts([]);KG.visible=false;yard();
  card(`<h2>Pick your steel</h2><p>You've got $${S.cash}. Steel comes out of your pay when you hang it up.</p>${Object.entries(STEEL).map(([id,[name,cost,mult,desc]])=>{
- const locked=id==='stainless'&&!S.up.esky;
- return `<div class="ln"><div>${name}<small>${locked?'Buy the $150 esky in the Tool Shed.':desc} Up to $${o.pay*mult} + tips.</small></div><button class="sm go" data-steel="${id}" ${locked||S.cash<cost?'disabled':''}>${cost?'$'+cost:'Free'}</button></div>`
+ return `<div class="ln"><div>${name}<small>${desc} Up to $${o.pay*mult} + tips.</small></div><button class="sm go" data-steel="${id}" ${S.cash<cost?'disabled':''}>${cost?'$'+cost:'Free'}</button></div>`
  }).join('')}<div class="row"><button id="cancelSteel">Back</button></div>`);
  on('cancelSteel',()=>{card('');if(wasDesign){K=wasDesign.old;wasDesign.resume()}else order()});
  document.querySelectorAll('[data-steel]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.steel;
-  reserved=STEEL[id][1];ups();card('');
-  ord=o;K=newK(keep);K.steel=id;K.gs=o.gs||'flat';
-  SEQ.splice(0,SEQ.length,...(id==='damascus'?['forge']:[]),'cut','grind','heat',...(id==='stainless'?['cold','heat']:[]),'polish','handle','chop');
-  step=-1;next();
+  if(id==='damascus')return pickPattern(dm=>go(id,dm),()=>begin(keep,o,wasDesign));
+  go(id);
  });
+ const go=(id,dm)=>{
+  reserved=STEEL[id][1];ups();card('');
+  ord=o;K=newK(keep);K.steel=id;K.gs=o.gs||'flat';if(dm){K.dm=dm;K.et=new Float32Array(N)}
+  SEQ.splice(0,SEQ.length,...(id==='damascus'?['forge']:[]),'cut','grind','heat',...(id==='stainless'?['cold','heat']:[]),'polish',...(id==='damascus'?['etch']:[]),'handle','chop');
+  step=-1;next();
+ };
 }
-function next(){const cg=g;tools();step++;if(!SEQ[step])g=cg;const s=SEQ[step];if(!s)return finish();
-if(s==='handle')return enter(s);const a=s==='polish'?'cut':s;cs='';mode='yard';yard();KG.visible=false;arrow.visible=true;arrow.position.copy(PIN[a]);tip(({forge:'Forge the billet',cold:'Chill the blade',cut:'Cut it out',grind:'Grind the edge',heat:K.hard?'Temper the blade':'Heat treat it',polish:'Sand it',chop:'Show off the edge'})[s],step===0?'Tap the arrow, or anything else that looks tappable.':'');acts([[s==='polish'?'Back to the bench':GO[s],stroll,'go']])}
+function pickPattern(ok,back){
+ card(`<h2>Pick a pattern</h2><p>Your hammering changes how it comes out, so you won’t see the real thing until the acid.</p>${DM.map(([id,n],i)=>`<div class="ln"><div>${n}<canvas data-pv="${i}" width="36" height="9" style="position:static;display:block;width:100%;height:auto;margin-top:6px;image-rendering:pixelated;border:3px solid var(--ink);border-radius:8px"></canvas></div><button class="sm go" data-dm="${i}" aria-label="${n} pattern">Choose</button></div>`).join('')}<div class="row"><button id="dmBack">Back</button></div>`);
+ document.querySelectorAll('[data-pv]').forEach(c=>{const x=c.getContext('2d');for(let i=0;i<36;i++)for(let j=0;j<9;j++){x.fillStyle=damascus(i+19,15-j,[+c.dataset.pv,41,35]);x.fillRect(i,j,1,1)}});
+ document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{tone(660,.06);ok([+b.dataset.dm,Math.random()*99991|0,40])});
+ on('dmBack',back);
+}
+function next(){const cg=g;tools();if(K)K.frost=0;step++;if(!SEQ[step])g=cg;const s=SEQ[step];if(!s)return finish();
+if(s==='handle')return enter(s);const a=s==='polish'?'cut':s;cs='';mode='yard';yard();KG.visible=false;arrow.visible=true;arrow.position.copy(PIN[a]);tip(({forge:'Forge the billet',cold:'Chill the blade',etch:'Etch the pattern',cut:'Cut it out',grind:'Grind the edge',heat:K.hard?'Temper the blade':'Heat treat it',polish:'Sand it',chop:'Show off the edge'})[s],step===0?'Tap the arrow, or anything else that looks tappable.':'');acts([[s==='polish'?'Back to the bench':GO[s],stroll,'go']])}
 function stroll(){if(mode!=='yard'||step<0||walk)return;const s=SEQ[step],[x,z]=STAND[s];acts([]);arrow.visible=false;walk={x,z,f:()=>enter(s)}}
 const grade=(k,v)=>{v=cl(v);K.sc[k]=v;mode='wait';noise(0);tip('');acts([]);pop(v>.92?'Mogged!':v>.75?'Nice!':v>.5?'She’ll be right':'Bit rough');v>.75?jing():tone(300,.3,'triangle',.08,200);puff(V(KG.position.x,KG.position.y+1,KG.position.z),['#fff','#e6eef5'],v>.75?16:5,{s:3.5,z:.09,life:.7});for(const t of[jig,pad,band])t.visible=false;setTimeout(next,1250)};
 // ---------- stages
 const area=k=>{let a=0;for(let i=0;i<N;i++)a+=k.keep[i];return a};
 const MG={
  forge:['Damascus billet','Tap when the marker is in the green to hammer the hot layers together.','Each pass folds the stack. Three passes and it’s ready for the saw.'],
- cold:['The esky','Hold to lower the blade into the cold. Release in the green zone.','Too early or too late? Give it another go. The ice is on the house.'],cut:['Jigsaw','Hold to push harder, let go to ease off. Keep the marker inside the green as it moves.','In the green, the saw flies. Too light and it crawls. Push too hard for too long and the blade snaps.'],
+ cold:['Servo ice','Hold to lower the blade into the cold. Release in the green zone.','Too early or too late? Give it another go. The ice is on the house.'],
+ etch:['The acid bath','Hold to dunk the blade until the fizzing stops, then wipe it clean.','The acid turns one steel dark and leaves the other bright. It looks like nothing until you wipe it.'],cut:['Jigsaw','Hold to push harder, let go to ease off. Keep the marker inside the green as it moves.','In the green, the saw flies. Too light and it crawls. Push too hard for too long and the blade snaps.'],
 grind:['Belt grinder','Hold anywhere to press the blade against the sandpaper belt, and slide side to side.','Let go to lift it off. If the edge starts turning gold, lift it off and let it cool.'],
 heat:['Heat treatment','Hold to lower the blade into the furnace. Let go to lift it out.','Wait until it has all turned from ferrite to austenite, then lift it out and dip it in the oil. After that, a second, gentler dip tempers it. Pull it out at gold.'],
 polish:['Hand sanding','Rub in the direction of the arrow. Swap the paper when it stops biting.','Each grit has to clear the last grit’s scratches. Move on too soon and they stay forever. Rub across the grain and you add more.'],
@@ -340,7 +461,7 @@ const hp=(n,m)=>{$('hp').innerHTML='♥'.repeat(Math.max(0,n))+(m>n?`<s>${'♥'.
 const oops=(n=1)=>{g.hp-=n;hp(g.hp,g.mx);tone(160,.25,'sawtooth',.1,60);if(!calm)shake=.22;return g.hp<=0},lives=n=>{g.hp=g.mx=n;hp(n,n)};
 const win=(k,v)=>grade(k,Math.max(.6,v)-(K.f[k]||0)*.08);
 function lose(k,m,t){mode='wait';noise(0);acts([]);pop(m);[330,262,208,156].forEach((f,i)=>tone(f,.22,'triangle',.1,0,i*.15));K.f[k]=(K.f[k]||0)+1;setTimeout(()=>{card(`<h2>${m}</h2><p>${t}</p><div class="row"><button class="go" id="ra">Try again</button><button id="sk">She’ll be right, skip</button></div>`,1);on('ra',()=>{card('');tools();enter(k)});on('sk',()=>{card('');fin(k);grade(k,.35)})},1200)}
-function fin(k){if(k==='heat'){K.T.fill(25);K.sc.carry ??= .35;K.sc.temper=.35;K.hard=1;K.tm.fill(.45);K.look='temper'}if(k==='cut'){for(let i=0;i<N;i++)K.on[i]=K.keep[i];K.look='raw';lows(K)}if(k==='grind')K.bev.fill(1);if(k==='temper')K.tm.fill(.45);if(k==='grind'){K.ht.fill(0);K.line=0}if(k==='polish')K.pol.fill(1);if(k!=='stack'&&k!=='chop')paint()}
+function fin(k){if(k==='heat'){K.T.fill(25);K.sc.carry ??= .35;K.sc.temper=.35;K.hard=1;K.tm.fill(.45);K.look='temper'}if(k==='cut'){for(let i=0;i<N;i++)K.on[i]=K.keep[i];K.look='raw';lows(K)}if(k==='grind')K.bev.fill(1);if(k==='temper')K.tm.fill(.45);if(k==='grind'){K.ht.fill(0);K.line=0}if(k==='polish')K.pol.fill(1);if(k==='etch'){K.et.fill(1);K.ox=0;K.look='polish'}if(k==='cold')K.frost=0;if(k!=='stack'&&k!=='chop')paint()}
 const span=()=>{let a=W,b=0,lo=H,hi=0;for(let i=0;i<N;i++)if(K.on[i]&&i%W>HX){const x=i%W,y=i/W|0;a=Math.min(a,x);b=Math.max(b,x);lo=Math.min(lo,y);hi=Math.max(hi,y)}return{a,b,lo,hi}};
 const big=(B,w,mx,up)=>{const q=span(),z=Math.min(mx,w/((q.b-q.a+1)*U));pose(V(B.x-((q.a+q.b)/2-W/2+.5)*U*z,B.y+up-((q.lo+q.hi)/2-H/2+.5)*U*z,B.z),1,z);return q};
 const TB=V(4.5,4.3,-3.4),GB=V(-4.6,4.2,12),HB=V(3.6,4.4,8.4),CB=V(-1.6,2.6,-3.6),FB=V(2,2.4,7);
@@ -348,7 +469,7 @@ const HL=[];
 const flip=()=>KG.quaternion.setFromAxisAngle(V(0,0,1),Math.PI).multiply(new T3.Quaternion().setFromAxisAngle(V(1,0,0),Math.PI/2));
 const hand=z=>{if(!P.d)return null;const p=ray(V(0,0,1),z,'z');if(!p)return null;if(g.px===undefined){g.px=KG.position.x-p.x;g.py=(cs==='grind'?GB.y-.7:KG.position.y)-p.y}return{x:p.x+g.px,y:p.y+g.py}};
 function enter(s){cs=s;PA.forEach(a=>{a.l=0});g={t:0,ob:[]};tip('');acts([]);const p=AT[s],d=dl();
-if(s==='forge'||s==='cold')steelStage(s);if(s==='handle')return handle();K.nh=0;
+if(s==='forge'||s==='cold')steelStage(s);if(s==='etch')etchStart();if(s==='handle')return handle();K.nh=0;
 if(s==='cut'){let x1=0,y0=H,y1=0;for(let i=0;i<N;i++)if(K.keep[i]){const x=i%W,y=i/W|0;x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}K.on.fill(0);for(let y=Math.max(0,y0-2);y<=Math.min(H-1,y1+2);y++)for(let x=0;x<=Math.min(W-1,x1+2);x++)K.on[ix(x,y)]=1;
 const sn=new Uint8Array(N),st=[];for(let i=0;i<N;i++)if(K.on[i]&&!K.keep[i]){const x=i%W,y=i/W|0;if(!x||!y||x===W-1||y===H-1||!K.on[i-1]||!K.on[i+1]||!K.on[i-W]||!K.on[i+W]){sn[i]=1;st.push(i)}}while(st.length){const j=st.pop(),x=j%W,y=j/W|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H)continue;const i=ix(X,Y);if(K.on[i]&&!K.keep[i]&&!sn[i]){sn[i]=1;st.push(i)}}}for(let i=0;i<N;i++)if(K.on[i]&&!K.keep[i]&&!sn[i])K.on[i]=0;
 K.look='cut';paint();pose(p,0);look(p,FLAT,7.7,6.8);g.tot=area(K);g.waste=left();jig.visible=true;jig.scale.setScalar(.8);g.pt=outline();g.i=0;[g.x,g.y]=g.pt[0];g.a=0;g.F=0;g.vF=0;g.rd=0;g.c=.4;g.ct=.45;g.cn=1.2;jigPut();lives(5)}
@@ -360,8 +481,9 @@ if(s==='chop'){cutB.visible=true;cutB.position.copy(FB);K.look='done';lows(K);pa
 const m=MG[s].slice();
 if(s==='heat'&&K.steel==='stainless'){
  if(K.hard)m.splice(0,3,'Temper the blade','Hold to warm the chilled blade. Release at gold.','Watch the colour. Purple is too far.');
- else m[2]='Lift when all the steel turns to austenite, then dip in oil. Next stop, the esky.';
+ else m[2]='Lift when all the steel turns to austenite, then dip in oil. Next stop, the ice.';
 }
+if(s==='cold'&&S.up.esky)m.splice(0,2,'Dry ice esky','Hold to lower the blade into the dry ice. Release once the frost has crept most of the way up.');
 if(s==='forge'&&S.up.press)m[1]='Tap in the green to bring down the press. One squeeze per pass.';
 if(s==='grind'){const q=GS[K.gs];m[0]=q[0];m[1]=`This one gets ${q[1]}. Hold to press it against the sandpaper belt and slide side to side, until the bevel reaches the yellow line.`}mode='ready';card(`<h2>${m[0]}</h2><p>${m[1]}</p><p>${m[2]}</p><div class="row"><button class="go" id="gg">Go</button></div>`,1);on('gg',()=>{card('');P.d=false;g.t0=performance.now();mode=s;tone(880,.2,'square',.06);if(s==='polish')sandUI();else addSkip()})}
 const outline=()=>{const lo=[],hi=[],o=[];let a=99,b=0;for(let x=0;x<W;x++){lo[x]=99;hi[x]=-1;for(let y=0;y<H;y++)if(K.keep[ix(x,y)]){lo[x]=Math.min(lo[x],y);hi[x]=y}if(hi[x]>=0){a=Math.min(a,x);b=x}}const c=x=>cl(x,a,b),L=x=>Math.min(...[-1,0,1].map(d=>lo[c(x+d)])),Q=x=>Math.max(...[-1,0,1].map(d=>hi[c(x+d)]));for(let x=a-2;x<=b+2;x++)o.push([x,L(x)-1.6]);o.push([b+3,(L(b)+Q(b))/2]);for(let x=b+2;x>=a-2;x--)o.push([x,Q(x)+1.6]);o.push([a-2,(L(a)+Q(a))/2],[a-2,L(a)-1.6]);return o};
@@ -396,9 +518,9 @@ else for(let x=-Math.ceil(a);x<Math.ceil(a);x++)for(let y=-Math.ceil(b);y<=b;y++
 const M=hs.filter(h=>h.length).map(h=>{const m=mesh(h);m.receiveShadow=false;G.add(m);return m});if(k==='carrot'){const l=model(q=>q(-1.15,-.15,-.15,.3,.35,.35,'#3fa04c',.12,.1));M[0].add(l)}return{G,M,k,r:f.gn?.75:Math.max(b,1.8)*z+.38,juice:f.b||'#fff'}}
 function finish(){cs='';const q=qual(),tipz=Math.round(Math.min(80,(g.sc||0)*2)),pay=Math.round(Math.round((ord.pay||60)*(.4+.6*q)/5)*5*STEEL[K.steel][2]);mode='menu';tip('');acts([]);const nm=NA[Math.random()*NA.length|0]+' '+NB[Math.random()*NB.length|0];pose(V(2,4.6,7),1,1.1);hero(V(2,4.6,7));jing();puff(V(2,5,8),['#ffd046','#ff6a2b','#7fe3ff','#ff7aa8'],90,{s:6});
 card(`<h2>${q>.9?'What a beauty':q>.7?'Good knife, that':q>.5?'It’ll cut':'Rustic'}</h2><div class="st" aria-label="Rating">${star(q)}</div><div class="two">${[['cut','Cut'],['grind','Edge'],['heat','Heat'],['carry','Quench'],['temper','Temper'],['polish','Finish'],['stack','Handle'],...(K.steel==='damascus'?[['forge','Billet']]:K.steel==='stainless'?[['cold','Chill']]:[])].map(([k,n])=>`<div class="ln" style="padding:3px 0"><span>${n}</span><span class="st" style="font-size:16px">${star(K.sc[k]??.6)}</span></div>`).join('')}</div><p>${ord.who==='You'?'You pay yourself':esc(ord.who)+' pays'} <b>$${pay}</b>. The edge earned <b>$${tipz}</b> in tips.</p>${reserved?`<p>${STEEL[K.steel][0]} cost $${reserved}. Net pay <b>$${pay+tipz-reserved}</b>.</p>`:""}<label for="nm">Name this knife</label><input id="nm" maxlength="28" value="${nm}"><div class="row"><button class="go" id="hang">Hang it up</button></div>`,1);
-on('hang',()=>{const name=$('nm').value.trim()||nm;const before=JSON.stringify(S);S.kn.push({on:Array.from(K.on).join(''),h:K.h,pat:K.pat,pin:K.pin,name,q,gs:K.gs,...(K.steel==='carbon'?{}:{steel:K.steel})});if(S.kn.length>60)S.kn.shift();S.cash+=pay+tipz-reserved;S.made++;const end=ord.lvl&&S.lvl===7;if(ord.lvl)S.lvl++;if(!save()){S=JSON.parse(before);return}const net=pay+tipz-reserved;reserved=0;rack();card('');hub();pop((net<0?'−':'+')+'$'+Math.abs(net));if(end)setTimeout(()=>{mode='menu';jing();card(`<h1>Certified mogger</h1><p>Eight orders, eight knives, ten fingers. Nan has told everyone at bowls.</p><p>Keep going with your own designs, or fill out the tool shed.</p><div class="row"><button class="go" id="ok">Back to the yard</button></div>`);on('ok',()=>{card('');hub()})},900);else if(S.made===1)setTimeout(()=>{if(mode==='yard')tip('First knife on the fence!','You can buy tools now, or design your own knife.')},900)})}
+on('hang',()=>{const name=$('nm').value.trim()||nm;const before=JSON.stringify(S);S.kn.push({on:Array.from(K.on).join(''),h:K.h,pat:K.pat,pin:K.pin,name,q,gs:K.gs,...(K.steel==='carbon'?{}:{steel:K.steel}),...(K.dm?{dm:K.dm}:{})});if(S.kn.length>60)S.kn.shift();S.cash+=pay+tipz-reserved;S.made++;const end=ord.lvl&&S.lvl===7;if(ord.lvl)S.lvl++;if(!save()){S=JSON.parse(before);return}const net=pay+tipz-reserved;reserved=0;rack();card('');hub();pop((net<0?'−':'+')+'$'+Math.abs(net));if(end)setTimeout(()=>{mode='menu';jing();card(`<h1>Certified mogger</h1><p>Eight orders, eight knives, ten fingers. Nan has told everyone at bowls.</p><p>Keep going with your own designs, or fill out the tool shed.</p><div class="row"><button class="go" id="ok">Back to the yard</button></div>`);on('ok',()=>{card('');hub()})},900);else if(S.made===1)setTimeout(()=>{if(mode==='yard')tip('First knife on the fence!','You can buy tools now, or design your own knife.')},900)})}
 function shop(){if(walk||mode!=='yard'&&mode!=='menu2')return;const back=mode==='menu2'?g.back:step;mode='menu2';g.back=back;card(`<h2>Tool shed</h2><p>You have $${S.cash-reserved} available${reserved?' ($'+reserved+' set aside for steel)':''}.</p>${Object.entries(UP).map(([k,u])=>`<div class="ln"><div>${u[0]}<small>${u[2]}</small></div><button class="sm ${S.up[k]?'':'go'}" data-b="${k}" ${S.up[k]||S.cash-reserved<u[1]?'disabled':''}>${S.up[k]?'Got it':'$'+u[1]}</button></div>`).join('')}<div class="row"><button id="cl">Back to the yard</button></div>`);document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;if(S.up[k]||S.cash-reserved<UP[k][1])return;S.cash-=UP[k][1];S.up[k]=1;if(!save()){delete S.up[k];S.cash+=UP[k][1];return}ups();jing();shop()});on('cl',()=>{card('');mode='yard'})}
-function mine(){mode='menu';tip('');acts([]);let i=S.kn.length-1;const sh=()=>{const k=S.kn[i];K=newK(null);for(let j=0;j<N;j++)K.on[j]=+k.on[j];Object.assign(K,{h:k.h,pat:k.pat,pin:k.pin,gs:k.gs,steel:steelOf(k),look:'done'});K.bev.fill(1);K.pol.fill(1);lows(K);paint();card(`<h2>${esc(k.name)}</h2><div class="st">${star(k.q)}</div><p>${STEEL[steelOf(k)][0]} · ${i+1} of ${S.kn.length}</p><div class="row"><button id="pv">Previous</button><button id="nx">Next</button><button class="go" id="cl">Done</button></div>`,1);on('pv',()=>{i=(i-1+S.kn.length)%S.kn.length;sh()});on('nx',()=>{i=(i+1)%S.kn.length;sh()});on('cl',()=>{card('');hub()})};pose(V(0,4,3),1,1.15);hero(V(0,4,3));sh()}
+function mine(){mode='menu';tip('');acts([]);let i=S.kn.length-1;const sh=()=>{const k=S.kn[i];K=newK(null);for(let j=0;j<N;j++)K.on[j]=+k.on[j];Object.assign(K,{h:k.h,pat:k.pat,pin:k.pin,gs:k.gs,steel:steelOf(k),dm:k.dm,look:'done'});K.bev.fill(1);K.pol.fill(1);lows(K);paint();card(`<h2>${esc(k.name)}</h2><div class="st">${star(k.q)}</div><p>${k.dm?DM[k.dm[0]][1]+' ':''}${STEEL[steelOf(k)][0]} · ${i+1} of ${S.kn.length}</p><div class="row"><button id="pv">Previous</button><button id="nx">Next</button><button class="go" id="cl">Done</button></div>`,1);on('pv',()=>{i=(i-1+S.kn.length)%S.kn.length;sh()});on('nx',()=>{i=(i+1)%S.kn.length;sh()});on('cl',()=>{card('');hub()})};pose(V(0,4,3),1,1.15);hero(V(0,4,3));sh()}
 // ---------- designer
 function design(){mode='design';cs='design';arrow.visible=false;g={er:false,f:0};K=newK(form('chef'));K.on.set(K.keep);K.look='design';const p=AT.cut;pose(p,0);look(p,FLAT,7.3,6.6);showD();const ks=Object.keys(FORM);let n=ks.indexOf('chef');const ui=()=>acts([[g.er?'Erasing':'Adding',()=>{g.er=!g.er;ui()},''],['Next shape',()=>{n=(n+1)%ks.length;K.keep=form(ks[n]);showD()}],['Clear',()=>{for(let i=0;i<N;i++)if(i%W>HX)K.keep[i]=0;for(let x=HX+1;x<HX+7;x++)for(let y=11;y<=SP;y++)K.keep[ix(x,y)]=1;g.er=false;showD();ui()}],['Make this',()=>{const k=K.keep;const o=newK(k);const old=K;K=o;K.on.set(k);g.tot=1;let c=conn(k);if(c.n<30){K=old;tip('Too small','Draw a bit more blade, joined to the handle.');return}begin(c.a,{pay:90,who:'A bloke at the markets'},{old,resume:()=>{mode='design';pose(p,0);look(p,FLAT,7.3,6.6);showD();ui()}})},'go'],['Back',hub,'sm']]);tip('Draw your knife','Drag on the grid to add or erase steel. Weird is fine.');ui()}
 const conn=k=>{const a=new Uint8Array(N),st=[ix(10,12)];let n=0;a[st[0]]=1;while(st.length){const j=st.pop(),x=j%W,y=j/W|0;if(x>HX)n++;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X<0||Y<0||X>=W||Y>=H)continue;const i=ix(X,Y);if(k[i]&&!a[i]){a[i]=1;st.push(i)}}}return{a,n}};
@@ -420,7 +542,7 @@ $('bShop').onclick=()=>{audio();shop()};$('bSnd').onclick=()=>{snd=!snd;$('bSnd'
 const HOT=[[0,'#000000'],[480,'#000000'],[600,'#5a0d05'],[700,'#a51c08'],[780,'#e2410c'],[830,'#ff6f14'],[930,'#ffae3a'],[1050,'#fff0a8']],heatC=T=>{for(let i=1;i<HOT.length;i++)if(T<=HOT[i][0]){const a=HOT[i-1];return col.set(a[1]).lerp(c2.set(HOT[i][1]),(T-a[0])/(HOT[i][0]-a[0]))}return col.set('#fff0a8')};
 const off=()=>P.t==='touch'?46:0;for(let i=0;i<80;i++)HL.push(heatC(470+i*8).clone());
 function tick(dt,now){const s=now/1000;
-if(mode==='forge'||mode==='cold')steelTick(dt);else if(mode==='cut'){const d0=dl(),ez=ord.lvl&&S.lvl===0;g.vF=cl(g.vF+(P.d?3.4:-3)*dt,-.95,.95);g.F+=g.vF*dt;if(g.F<0){g.F=0;g.vF=Math.max(0,g.vF)}if(g.F>1){g.F=1;g.vF=Math.min(0,g.vF)}g.cn-=dt;if(g.cn<=0){g.cn=rnd(2,1.1)-d0*.4;const m=(ez?.2:.28)+d0*.2;g.ct=g.c+cl(rnd(.8,.27)-g.c,-m,m)}const at=(d)=>{let i=g.i,x=g.x,y=g.y;while(d>0){const q=g.pt[(i+1)%g.pt.length],L=Math.hypot(q[0]-x,q[1]-y);if(L>d){x+=(q[0]-x)/L*d;y+=(q[1]-y)/L*d;break}d-=L;x=q[0];y=q[1];i=(i+1)%g.pt.length}return[x,y,i]};
+if(mode==='forge'||mode==='cold')steelTick(dt);else if(mode==='etch')etchTick(dt);else if(mode==='cut'){const d0=dl(),ez=ord.lvl&&S.lvl===0;g.vF=cl(g.vF+(P.d?3.4:-3)*dt,-.95,.95);g.F+=g.vF*dt;if(g.F<0){g.F=0;g.vF=Math.max(0,g.vF)}if(g.F>1){g.F=1;g.vF=Math.min(0,g.vF)}g.cn-=dt;if(g.cn<=0){g.cn=rnd(2,1.1)-d0*.4;const m=(ez?.2:.28)+d0*.2;g.ct=g.c+cl(rnd(.8,.27)-g.c,-m,m)}const at=(d)=>{let i=g.i,x=g.x,y=g.y;while(d>0){const q=g.pt[(i+1)%g.pt.length],L=Math.hypot(q[0]-x,q[1]-y);if(L>d){x+=(q[0]-x)/L*d;y+=(q[1]-y)/L*d;break}d-=L;x=q[0];y=q[1];i=(i+1)%g.pt.length}return[x,y,i]};
 const A=at(2),B=at(5),a1=Math.atan2(A[1]-g.y,A[0]-g.x),a2=Math.atan2(B[1]-A[1],B[0]-A[0]),bd=cl(Math.abs(Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1)))/1.6);g.bd=lerp(g.bd||0,bd,1-Math.exp(-dt*6));g.c+=(cl(g.ct-g.bd*.12,.22,.8)-g.c)*(1-Math.exp(-dt*(1.3+d0)));const hw=(ez?.2:.165-d0*.03)+(S.up.saw?.06:0),lo=Math.max(0,g.c-hw),hi=Math.min(1,g.c+hw),inz=g.F>=lo&&g.F<=hi,ov=g.F>hi;g.v2=lerp(g.v2||0,inz?(S.up.saw?16:12.5):ov?8:g.F>.04?3:0,1-Math.exp(-dt*6));const v=g.v2;let hit=0;const n=Math.max(1,Math.ceil(v*dt*2));for(let k=0;k<n&&v>.2;k++){const q=at(v*dt/n);g.x=q[0];g.y=q[1];g.i=q[2];const X=Math.round(g.x),Y=Math.round(g.y);for(let u=-1;u<2;u++)for(let w=-1;w<2;w++){const c=X+u,e=Y+w;if(c<0||e<0||c>=W||e>=H)continue;const i=ix(c,e);if(K.on[i]&&!K.keep[i]){K.on[i]=0;hit++}}}
 g.a+=Math.atan2(Math.sin(a1-g.a),Math.cos(a1-g.a))*(1-Math.exp(-dt*12));if(hit){puff(cw(g.x,g.y),['#ffd046','#fff','#ff9a3c'],3,{s:2.4,z:.06,life:.5});chunks();paint()}
 g.rd=ov?g.rd+dt*(.7+(g.F-hi)*2.2):Math.max(0,g.rd-dt*1.6);const zz=cl(g.rd/1.15);jigPut();jig.rotation.z=Math.sin(now*.05)*(.02+zz*.2);jig.rotation.x=-zz*.3;noise(v>.5?.05+zz*.12:0,inz?2300:ov?1500-zz*600:900);band.visible=g.F>.08;if(band.visible){const a=cw(g.x,g.y,.55),b=cw(g.x+Math.cos(g.a)*(2+g.F*5),g.y+Math.sin(g.a)*(2+g.F*5),.55);band.position.copy(a).lerp(b,.5);band.scale.set(a.distanceTo(b),.09,.16-zz*.06);band.rotation.set(0,Math.atan2(-(b.z-a.z),b.x-a.x),0);band.material.color.set(inz?'#6fe09a':ov?(zz>.55?'#ff2f3f':'#ffb03a'):'#c9c4d4')}
@@ -455,7 +577,7 @@ g.old=g.old.filter(o=>{o.v+=dt*26;o.m.position.x+=o.v*dt;o.m.position.y-=Math.ma
 meter(false);const wt=g.fin||!f?'':!g.run&&!g.gap&&!f.done?'Swipe down':DISH[f.k][0];if($('tip').textContent!==wt)tip(wt)}
 else if(mode==='design'&&P.d){const c=cell(0);if(c){const a=g.lc||c,n=Math.max(1,Math.ceil(Math.hypot(c.x-a.x,c.y-a.y)*1.5));for(let k=0;k<=n;k++){const cx=Math.round(lerp(a.x,c.x,k/n)),cy=Math.round(lerp(a.y,c.y,k/n));for(let u=0;u<2;u++)for(let v=0;v<2;v++){const x=cx+u,y=cy+v;if(x>HX&&x<W-2&&y>=1&&y<H-1)K.keep[ix(x,y)]=g.er?0:1}}g.lc=c;showD()}}
 if(walk){const p=smith.position,dx=walk.x-p.x,dz=walk.z-p.z,d=Math.hypot(dx,dz);if(d<.12){const f=walk.f;walk=null;smith.rotation.y=Math.PI;f()}else{const v=Math.min(d,dt*(calm?60:9.5));p.x+=dx/d*v;p.z+=dz/d*v;smith.rotation.y=Math.atan2(dx,dz)}}
-cooler.visible=!!S.up.esky&&!cs;pressY.visible=!!S.up.press&&!cs;const w=walk?Math.sin(s*16):0;legs[0].rotation.x=w*.8;legs[1].rotation.x=-w*.8;arm.rotation.x=-w*.7;{const q=smith.position,on=q.x>-6.2&&q.x<7.1&&q.z<-1.9;stepY=lerp(stepY,on?.4:0,1-Math.exp(-dt*18));q.y=Math.abs(w)*.12+stepY}smith.visible=cs===''&&!['design','menu','wait'].includes(mode);
+cooler.visible=!!S.up.esky&&!cs;iceY.visible=!S.up.esky&&!cs&&mode==='yard'&&SEQ[step]==='cold';pressY.visible=!!S.up.press&&!cs;const w=walk?Math.sin(s*16):0;legs[0].rotation.x=w*.8;legs[1].rotation.x=-w*.8;arm.rotation.x=-w*.7;{const q=smith.position,on=q.x>-6.2&&q.x<7.1&&q.z<-1.9;stepY=lerp(stepY,on?.4:0,1-Math.exp(-dt*18));q.y=Math.abs(w)*.12+stepY}smith.visible=cs===''&&!['design','menu','wait'].includes(mode);
 {const q=cat.position,ch=cs==='chop',gx=ch?-3.4:lidA>0?1.2:-.3,gz=ch?1.6:lidA>0?-1:6,dx=gx-q.x,dz=gz-q.z,d=Math.hypot(dx,dz);if(ch)q.set(gx,0,gz);const mv=d>.15&&!ch&&pat<=0&&mode!=='title';if(mv){const v=Math.min(d,dt*3.6);q.x+=dx/d*v;q.z+=dz/d*v}const ry=mv?Math.atan2(dx,dz):mode==='title'?.45:lidA>0&&d<.3?2.2:.75;cat.rotation.y+=Math.atan2(Math.sin(ry-cat.rotation.y),Math.cos(ry-cat.rotation.y))*(1-Math.exp(-dt*7));flop=lerp(flop,pat>0?1:0,1-Math.exp(-dt*(pat>0?9:5)));cat.children[0].rotation.z=flop*1.42;tail.rotation.z=flop*1.42;cat.children[0].position.y=flop*.34;tail.position.set(-flop*.45,.6-flop*.3,-.55);q.y=mv?Math.abs(Math.sin(s*13))*.1:0}pat-=dt;tail.rotation.y=Math.sin(s*(pat>0?3:1.7))*.45;const cz=mode==='menu';tree.visible=cs!=='grind'&&cs!=='chop';perg.visible=!cs&&mode!=='menu';anvY.visible=cs!=='stack';lidA=Math.max(0,lidA-dt);lid.rotation.x=lerp(lid.rotation.x,lidA>0?-1.25:0,1-Math.exp(-dt*9));if(lidA>.4&&Math.random()<.35)puff(V(4.7+rnd(.8,-.8),2.2,-3),['#fff','#d8d8d8'],1,{s:.5,g:-2.5,z:.2,life:1.3});furnace.visible=gas.visible=!['chop','heat'].includes(cs);if(cs==='grind'){gr1.visible=gr2.visible=false}else ups0();kiln.visible=!!S.up.kiln&&cs!=='chop';fest.visible=!!S.up.fest&&(mode==='yard'||mode==='menu2'||mode==='title');hoist.visible=!['grind','heat','temper','chop'].includes(cs)&&mode!=='title';$('bShop').hidden=mode!=='yard'||!!walk;cat.visible=(!cs||cs==='chop')&&!(cz&&D.t.z>6);
 spin=lerp(spin,.15,1-Math.exp(-dt*.9));wash.rotation.z=Math.sin(s*2.2)*(.08+Math.min(1,spin/9)*.9);hop-=dt;kook.position.y=4.1+(hop>0?Math.abs(Math.sin(s*14))*.3:0);if(mode==='yard'&&arrow.visible)arrow.position.y=PIN[SEQ[step]==='polish'?'cut':SEQ[step]].y+Math.sin(s*5)*.3;arrow.rotation.y=.78;
 board.visible=KG.visible&&(mode==='menu'||mode==='handle');if(board.visible){board.position.copy(KG.position);board.position.z-=.6}if(mode==='menu'&&KG.visible)KG.rotation.set(Math.PI/2+Math.sin(s*1.1)*.08,0,Math.sin(s*.9)*.16);if(!P.d||mode!=='yard')yaw=lerp(yaw,0,1-Math.exp(-dt*(mode==='yard'||mode==='title'?.25:4)))}
