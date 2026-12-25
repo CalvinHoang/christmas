@@ -643,7 +643,7 @@ on('hang',()=>{const name=$('nm').value.trim()||nm;const before=JSON.stringify(S
 const landN=()=>LANDS.filter(k=>S.land[k]).length,landCost=()=>200*(landN()+1),ready=k=>S.land[k]&&(S.col[k]===undefined||S.made>S.col[k]);
 const awn=(b,x,z,w,c)=>{for(const[u,v]of[[0,0],[w-.16,0],[0,2],[w-.16,2]])b(x+u,0,z+v,.16,2.9,.16,'#8d5a33',.4);for(let i=0;i<w/.5;i++)b(x+i*.5,2.9-.0,z-.2,.5,.16,2.7,i%2?'#fff':c,.5,.02),b(x+i*.5,2.6,z+2.4,.5,.34,.1,i%2?'#fff':c,.3,.02);b(x,0,z+1.3,w,1.15,.8,['#b37548','#a8653c'],.45,.05);b(x-.08,1.15,z+1.2,w+.16,.12,1,'#efc68d',.4,.03)};
 const PLOT={
-daz:{n:'Dazza’s side',at:[0,22],who:'Dazza next door',say:'Mi casa, mate. Mind the ute.',sell:'Dig through his scrap for old files, leaf springs and bike chains, and make one-off knives.',go:'Dig through the scrap',none:'Picked clean. Dazza finds more after your next knife.',get:['file','spring','chain'],stand:[-.6,3.4],
+daz:{n:'Dazza’s side',at:[0,24],who:'Dazza next door',say:'Mi casa, mate. Mind the ute.',sell:'Dig through his scrap for old files, leaf springs and bike chains, and make one-off knives.',go:'Dig through the scrap',none:'Picked clean. Dazza finds more after your next knife.',get:['file','spring','chain'],stand:[-.6,3.4],
  g:(x,z)=>x>0&&z<2&&z>-6?['#c49a69','#b98f60']:(x*7+z*5)%6===0?['#a9a35a','#9d9850']:['#86b850','#7cad49'],
  f:b=>{for(let i=0;i<5;i++){const z=-9.2+i*1.45;b(-1.6+(i%2)*.25,0,z,1.2,.09,.95,['#cfa878','#c49a69','#d8b68a'],.4,.05)}b(-9.4,0,-4.6,6,.12,5.2,'#a9a29a',.6,.04);for(let i=0;i<12;i++)b(-9.4+i*.5,.12,-4.6,.48,3.3,.2,i%2?'#a65f3f':'#8d959c',.6,.05);for(let i=0;i<10;i++)b(-9.4,.12,-4.6+i*.5,.2,3.3,.48,i%3?'#8d959c':'#a65f3f',.6,.05);for(let i=0;i<13;i++)b(-9.6+i*.5,3.4,-4.8,.5,.16,5.6,i%2?'#b7c0c8':'#a4aeb6',.7,.04);for(const x of[-9.3,-3.7])b(x,.1,.3,.2,3.3,.2,'#5f3823',.4);b(-8.8,.12,-4.1,2.6,1.2,1,'#8a5a36',.4,.06);b(-8.4,1.3,-3.9,.6,.5,.5,'#e23b34',.2);b(-7.4,1.3,-3.9,.9,.3,.5,'#ffd046',.2);b(-5.4,.12,-4.1,1.2,2.5,1.1,['#f1eee2','#e2dac2'],.35,.04);b(-4.4,.9,-2.98,.1,.7,.08,'#6f7785',.1,0);
   // ute
@@ -652,7 +652,7 @@ daz:{n:'Dazza’s side',at:[0,22],who:'Dazza next door',say:'Mi casa, mate. Mind
   for(let i=0;i<70;i++){const a=i*2.4,q=Math.sqrt(i/70)*2.5,h=Math.max(.15,1.6-q*.55);b(3.4+Math.cos(a)*q,h*((i*7)%5)/5,5+Math.sin(a)*q,.35+(i%4)*.25,.22,.3+(i%3)*.25,['#8d959c','#a65f3f','#5f6875','#c4cbd3','#7a4a2d','#e0a13a'][i%6],.3,.1)}b(2.6,1.2,4.6,2.1,.2,.4,'#8a4b2c',.3,.08);b(3.6,1.5,5,.25,1.3,.2,'#8d959c',.25,.05);
   for(const[x,z,n]of[[7.6,2.6,3],[8.2,6.4,2]])for(let j=0;j<n;j++)for(let i=0;i<12;i++){const a=i/12*6.283;b(x+Math.cos(a)*.6-.16,j*.36,z+Math.sin(a)*.6-.16,.34,.34,.34,'#2b2d33',.34,.05)}
   b(-6.4,0,4,1.6,.7,1,'#3a8bd0',.3,.04);b(-6.45,.7,3.95,1.7,.2,1.1,'#fff',.3,.02);for(const x of[-8.4,-4.2]){b(x,.45,5.4,1.1,.12,1.1,'#4fae4a',.2,.1);b(x,.5,6.4,1.1,1,.12,'#4fae4a',.2,.1);for(const u of[0,1])for(const v of[0,1])b(x+u,0,5.4+v,.1,.45,.1,'#c4cbd3',.2,0)}for(let i=0;i<16;i++)b(-9.9+i*1.25,0,9.6,.9,1.1,.14,i%3?'#b0683c':'#9a5a45',.4,.08)}},
-nan:{n:'Nan’s garden',at:[22,0],who:'Nan',say:'Mind the roses, love. Tea’s on.',sell:'Pick up prunings from her trees, and make handles of mango, lemon and rose wood.',go:'Collect the prunings',none:'All tidied up. Nan prunes again after your next knife.',get:['mango','lemon','rose'],stand:[.4,3.6],
+nan:{n:'Nan’s garden',at:[24,0],who:'Nan',say:'Mind the roses, love. Tea’s on.',sell:'Pick up prunings from her trees, and make handles of mango, lemon and rose wood.',go:'Collect the prunings',none:'All tidied up. Nan prunes again after your next knife.',get:['mango','lemon','rose'],stand:[.4,3.6],
  g:(x,z)=>(z===3||z===4)&&x<8||x===-1&&z>3?['#e6d9c0','#dccdb0']:['#79cc58','#6cbd4d'],
  f:b=>{for(const[x,z]of[[-9.3,1.9],[-8.2,2.4]])b(x,0,z,1,.09,1.1,['#e6d9c0','#dccdb0'],.4,.04);// mango tree
   b(4,0,-5.4,.9,2.8,.9,'#7a5638',.3,.08);for(let x=-6;x<=6;x++)for(let y=-4;y<=4;y++)for(let z=-6;z<=6;z++){const q=x*x/36+y*y/17+z*z/36;if(q<1&&q>.6)b(4.4+x*.45-.22,4.2+y*.45,-5+z*.45-.22,.46,.46,.46,(x*7+y*3+z*5)%13===0?'#ffb03a':['#2f8a45','#3b9c50','#287a3b'][Math.abs(x+y+z)%3],.46,.06)}
@@ -665,7 +665,7 @@ nan:{n:'Nan’s garden',at:[22,0],who:'Nan',say:'Mind the roses, love. Tea’s o
   // gnome and a bundle of prunings
   b(-.9,0,8.6,.5,.6,.45,'#3f74e8',.17,.03);b(-.86,.6,8.65,.42,.3,.36,'#ffcf9f',.15);b(-.86,.45,8.98,.42,.35,.12,'#fff',.14);b(-.9,.9,8.6,.5,.2,.45,'#e23b34',.17);b(-.76,1.1,8.72,.22,.3,.22,'#e23b34',.11);for(let i=0;i<9;i++)b(3+(i%3)*.32,.0+(i/3|0)*.28,2,.26,.26,2.1,['#c9772e','#b98f2c','#a8506a'][i%3],.26,.08);
   for(let i=0;i<14;i++){b(9.55,0,-9.6+i*1.4,.14,1.15,.5,'#fff',.4,.02);b(9.55,.7,-9.6+i*1.4,.1,.14,1.4,'#fff',.5,.02)}}},
-ramp:{n:'The boat ramp',at:[22,22],who:'Kev from the boat ramp',say:'Best office in the world, this.',sell:'Comb the shore for driftwood, oyster shell and sea glass handles, and watch the sunset.',go:'Comb the shore',none:'Nothing new yet. The tide brings more after your next knife.',get:['drift','pearl','glass'],stand:[-3.6,-1.8],
+ramp:{n:'The boat ramp',at:[24,24],who:'Kev from the boat ramp',say:'Best office in the world, this.',sell:'Comb the shore for driftwood, oyster shell and sea glass handles, and watch the sunset.',go:'Comb the shore',none:'Nothing new yet. The tide brings more after your next knife.',get:['drift','pearl','glass'],stand:[-3.6,-1.8],
  g:(x,z)=>x+z>-1+((x*3+z*5)%3===0?1:0)?['#3fb2d4','#38a6ca','#4dbede']:x+z>-5?['#f0dca8','#e8d29b']:['#8cc45c','#80b852'],wet:(x,z)=>x+z>-1+((x*3+z*5)%3===0?1:0),
  f:b=>{for(const u of[-9.2,-8.1])b(u,0,u,.95,.09,.95,['#c9c4ba','#bdb8ad','#d2ccc0'],.4,.04);// ramp
   for(let i=0;i<9;i++)b(-9.6+i*1,.02-i*.07,1.5,1,.16,4,i%2?'#c9c4ba':'#bdb8ad',.5,.03);
@@ -677,7 +677,7 @@ ramp:{n:'The boat ramp',at:[22,22],who:'Kev from the boat ramp',say:'Best office
   b(8,-1,-5,.4,2.4,.4,'#6d4329',.4);b(7.75,1.5,-5.3,.9,.7,1.1,['#fff','#f4f1ea'],.2,.03);b(7.7,1.6,-5.5,1,.45,.6,'#2b2d33',.2,.05);b(8.05,2.1,-4.5,.3,.8,.3,'#fff',.15,.02);b(8,2.75,-4.5,.4,.35,.4,'#fff',.14,.02);b(8.08,2.7,-4.1,.24,.16,1,'#ffb03a',.12,.03);
   // cleaning table, sign, driftwood
   b(-6.4,0,-6.6,.16,1.3,.16,'#8f959c',.3);b(-4,0,-6.6,.16,1.3,.16,'#8f959c',.3);b(-6.6,1.3,-7,3,.14,1.2,'#dfe4e8',.4,.02);b(-6.1,1.44,-6.7,1.5,.22,.4,['#8d8a63','#7c7954'],.16,.06);b(-8.8,0,-3.2,.18,2.6,.18,'#8d5a33',.4);b(-9.5,1.7,-3.02,1.7,.9,.1,'#3a8bd0',.3,.02);b(-9.1,1.95,-2.9,.9,.12,.04,'#fff',.12,0);b(-9,2.25,-2.9,.6,.12,.04,'#fff',.12,0);b(-3.4,.1,-.4,2.6,.4,.45,['#b3ac9d','#a39c8d'],.25,.07);b(-2.2,.45,-.3,.3,.7,.3,'#a39c8d',.2,.06);for(const[x,z,c]of[[-6,-.4,'#f1f6f4'],[-1.2,-2.6,'#66c9a8'],[-4.6,1,'#a9cbe2'],[.2,-4,'#f1f6f4']])b(x,.02,z,.34,.18,.3,c,.17,.06);for(let i=0;i<5;i++)b(8.6-i*.1,-.3,3+i*1.6,.5,.6,.5,i%2?'#ff7a2b':'#fff',.25,.03)}},
-mkt:{n:'Market street',at:[-22,22],who:'The bakery',say:'Best spot on the street. We saved it for you.',sell:'Get your own stall. It shows off your five best knives and earns money every time you finish another.',go:'Count the takings',none:'Quiet for now. Finish another knife to draw a crowd.',stand:[-1.4,5.6],
+mkt:{n:'Market street',at:[-24,24],who:'The bakery',say:'Best spot on the street. We saved it for you.',sell:'Get your own stall. It shows off your five best knives and earns money every time you finish another.',go:'Count the takings',none:'Quiet for now. Finish another knife to draw a crowd.',stand:[-1.4,5.6],
  g:(x,z)=>z>2&&z<8?['#8b8f98','#838790']:((x+z)&1)?['#d9c9b0','#d2c1a6']:['#cdb99c','#c6b194'],
  f:b=>{for(let i=0;i<7;i++)b(8.7,0,-8.9+i*1.35,1,.09,1,['#e8d7b8','#dcc9a6'],.4,.04);awn(b,-9.2,-5.6,5,'#3f9a45');awn(b,-3.1,-4.6,6.6,'#ff6a2b');awn(b,4.8,-5.6,3.5,'#3a8bd0');
   for(let i=0;i<10;i++)b(-9+i*.46,1.27,-4.2+(i%2)*.4,.38,.34,.36,['#e8352b','#ff9a3c','#6cc45c','#ffe04a'][i%4],.19,.06);for(let i=0;i<4;i++)b(5+i*.75,1.27,-4.2+(i%2)*.35,.56,.34,.4,['#c47a35','#b56c2b'],.14,.07);
@@ -705,7 +705,7 @@ function plotMesh(k){const q=PLOT[k];let o=landG[k];const own=!!S.land[k];if(o&&
 const best5=()=>[...S.kn].sort((a,b)=>b.q-a.q).slice(0,5);
 function stallKnives(o){o.kn.splice(0).forEach(m=>{o.G.remove(m);m.material.dispose();m.dispose()});best5().forEach((k,i)=>{const m=kMesh(),q=newK(null);for(let j=0;j<N;j++)q.on[j]=+k.on[j];Object.assign(q,{h:k.h,pat:k.pat,pin:k.pin,gs:k.gs,steel:steelOf(k),dm:k.dm,found:k.found,look:'done'});q.bev.fill(1);q.pol.fill(1);lows(q);paint(q,m);m.scale.setScalar(.36);m.rotation.set(.5,Math.PI/2,0,'YXZ');m.position.set(-2.4+i*1.3,1.45,-2.85);o.G.add(m);o.kn.push(m)})}
 let li=0,dusk=false;const landK=()=>LANDS[li];
-function land(i=li){li=(i+LANDS.length)%LANDS.length;const k=landK(),q=PLOT[k],own=S.land[k],c=landCost();mode='land';g.bg=0;dusk=dusk&&k==='ramp'&&own;look(V(q.at[0],.6,q.at[1]),ISO,23,21);if(k==='mkt'&&own){const o=plotMesh(k);stallKnives(o)}
+function land(i=li){li=(i+LANDS.length)%LANDS.length;const k=landK(),q=PLOT[k],own=S.land[k],c=landCost();mode='land';g.bg=0;dusk=dusk&&k==='ramp'&&own;look(V(q.at[0],.6,q.at[1]),ISO,28.5,22);if(k==='mkt'&&own){const o=plotMesh(k);stallKnives(o)}
  tip(own?q.n:'???',own?(ready(k)?q.say:q.none):'Buy it to find out what’s here.'+(landN()?'':' Every plot costs the same, and the price goes up by $200 each time you buy.'));
  acts([own?ready(k)?[q.go,collect,'go']:[k==='ramp'?(dusk?'Back to daylight':'Watch the sunset'):'Home',()=>{if(k==='ramp'){dusk=!dusk;tone(dusk?330:520,.6,'sine',.06,dusk?247:660);land(li)}else goHome()},'']:[S.cash<c?'Need $'+c:'Buy for $'+c,buyLand,S.cash<c?'':'go'],...(!own||ready(k)||k==='ramp'?[['Home',goHome,'sm']]:[])])}
 const goHome=()=>{dusk=false;hub()};
@@ -714,22 +714,34 @@ function buyLand(){const k=landK(),c=landCost();if(S.land[k])return;if(S.cash<c)
 function collect(){const k=landK(),q=PLOT[k];if(!ready(k))return;const before=JSON.stringify(S);let msg,sub;S.col[k]=S.made;
  if(k==='mkt'){const m=Math.round(20+best5().reduce((a,n)=>a+18*n.q*(n.found?1.4:STEEL[steelOf(n)][2]),0));S.cash+=m;msg='+$'+m;sub='A good crowd today. Your best knives did the talking.'}
  else{const id=q.get[Math.random()*q.get.length|0];S.bag[id]=Math.min(99,(S.bag[id]||0)+1);msg=(SCRAP[id]||RARE[id])[0]+'!';sub=SCRAP[id]?'Pick it when you choose your steel.':'Pick it when you choose a handle.'}
- if(!save()){S=JSON.parse(before);return}ups();const o=plotMesh(k);o.hop=1.4;pop(msg);jing();puff(o.man.position.clone().add(V(0,2.6,.4)),['#ffd046','#fff','#ff7aa8'],26,{s:3});land(li);if(k==='mkt')look(V(-21.6,1.5,19.2),ISO,8.5,7);tip(msg.replace('!',''),sub)}
+ if(!save()){S=JSON.parse(before);return}ups();const o=plotMesh(k);o.hop=1.4;pop(msg);jing();puff(o.man.position.clone().add(V(0,2.6,.4)),['#ffd046','#fff','#ff7aa8'],26,{s:3});land(li);if(k==='mkt')look(V(-23.6,1.5,21.2),ISO,8.5,7);tip(msg.replace('!',''),sub)}
 // Tap a direction to go there. Empty space, owned land and home all work the same way.
 function spot(){const h=ray(V(0,1,0),0,'y');if(!h)return null;const{x,z}=h;if(x>10&&z>10&&!S.land.ramp&&Math.abs(x-z)>11)return x<z?'daz':'nan';return x<-10?'mkt':x>10?(z>10?'ramp':'nan'):z>10?'daz':z<-10?null:'home'}
 function tapLand(){const k=spot();if(!k||k===landK())return;tone(600,.07,'sine',.06);k==='home'?goHome():land(LANDS.indexOf(k))}
 const ghost=(()=>{const o=[];for(let i=0;i<10;i++)for(const e of[-9.9,9.9]){o.push([-9+i*2,.05,e,1.2,.14,.24,'#ffffff',0],[e,.05,-9+i*2,.24,.14,1.2,'#ffffff',0])}const m=mesh(o,false);m.material.transparent=true;m.material.opacity=.55;m.material.emissive.set('#888888');m.visible=false;scene.add(m);return m})();
-const hintKey=key+'.landHint';let hintT=0,hintOn=0,hintOld='',hintDone=false;try{hintDone=!!localStorage.getItem(hintKey)}catch{}
-function hintTick(dt){if(hintDone&&!hintOn)return;const idle=mode==='yard'&&step<0&&!VZ&&!walk;
- if(hintOn){hintOn-=dt;const mine=$('tip').textContent===HINT.join('');if(!idle||!mine)hintOn=0;else if(hintOn<=0){hintOn=0;$('tip').innerHTML=hintOld}return}
- if(landN()||!S.made||S.cash<landCost()||!idle){hintT=0;return}
- if((hintT+=dt)>2){hintOld=$('tip').innerHTML;tip(...HINT);tone(660,.12,'sine',.06);tone(880,.2,'sine',.05,0,.1);hintOn=7;hintDone=true;try{localStorage.setItem(hintKey,'1')}catch{}}}
-const HINT=['Room to grow','Tap beside the yard to look next door.'];
+// One-time hints, kept apart from the save.
+const HINTS=[['.landHint',()=>!landN()&&S.made>0&&S.cash>=landCost(),['Room to grow','Tap beside the yard to look next door.']],['.lookHint',()=>landN()>0,['Have a look around','Drag to move. Pinch to zoom.']]].map(([k,c,t])=>{let done=false;try{done=!!localStorage.getItem(key+k)}catch{}return{k:key+k,c,t,done}});
+let hintT=0,hintOn=0,hintOld='',hintNow='';
+function hintTick(dt){const idle=roam();
+ if(hintOn){hintOn-=dt;if(!idle||$('tip').textContent!==hintNow)hintOn=0;else if(hintOn<=0){hintOn=0;$('tip').innerHTML=hintOld}return}
+ const h=HINTS.find(h=>!h.done&&h.c());if(!h||!idle){hintT=0;return}
+ if((hintT+=dt)>2){hintT=0;hintOld=$('tip').innerHTML;tip(...h.t);hintNow=$('tip').textContent;tone(660,.12,'sine',.06);tone(880,.2,'sine',.05,0,.1);hintOn=7;h.done=true;try{localStorage.setItem(h.k,'1')}catch{}}}
+// Bridges join sides, never corners, and only once you own both ends: axis, position across, start.
+const WOOD=['#b37548','#a8653c','#c28249'],SPAN=[['yard','daz','z',-1.8,9.5],['yard','nan','x',1.3,9.5],['daz','ramp','x',22.6,9.5],['nan','ramp','z',21.3,9.5],['mkt','daz','x',26.2,-14.5]].map(([a,c,ax,at,from])=>({a,c,ax,at,from,m:null}));
+const bridge=(b,ax,at,from)=>{for(let i=0;i<10;i++){const u=from+i*.5,y=.02+.55*Math.sin((i+.5)/10*Math.PI);ax==='z'?b(at,y,u,1.6,.14,.44,WOOD[i%3],.8,.04):b(u,y,at,.44,.14,1.6,WOOD[i%3],.8,.04);if(i%3===0)for(const e of[-.08,1.5])ax==='z'?b(at+e,y,u+.1,.16,.8,.16,'#7a4a2d',.4,.04):b(u+.1,y,at+e,.16,.8,.16,'#7a4a2d',.4,.04)}};
+const up2=k=>k==='yard'||!!S.land[k]&&landG[k]?.rise>.8;
+function spanTick(show){for(const q of SPAN){const on=show&&up2(q.a)&&up2(q.c);if(on&&!q.m){q.m=model(b=>bridge(b,q.ax,q.at,q.from));scene.add(q.m)}if(q.m)q.m.visible=on}}
+// Looking around: drag to pan once you own land, pinch or scroll to zoom.
+const fingers=new Map();let pinch=0;const roam=()=>mode==='yard'&&step<0&&!walk&&!VZ;
+function panBy(dx,dy){const u=(cam.right-cam.left)/innerWidth*.7071,f=dy*u/.528,xs=[0],zs=[0];for(const k of LANDS)if(S.land[k]){xs.push(PLOT[k].at[0]);zs.push(PLOT[k].at[1])}
+ const x=cl(C.t.x-dx*u-f,Math.min(...xs)-4,Math.max(...xs)+4),z=cl(C.t.z+dx*u-f,Math.min(...zs)-4,Math.max(...zs)+4);C.t.x=D.t.x=x;C.t.z=D.t.z=z}
+function zoomBy(f){const w=cl(D.w*f,13,landN()?64:30);D.h=C.h=D.h*w/D.w;D.w=C.w=w}
+const span2=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 const sunO=V(0,0,0);scene.add(sun.target);
 function landTick(dt,s){const show=!cs&&(mode==='yard'||mode==='land'||mode==='menu2');
  for(const k of LANDS){const o=landG[k];if(!show||!S.land[k]){if(o){o.G.visible=false;if(o.man)o.man.visible=false}continue}const p=plotMesh(k),cur=mode==='land'&&k===landK();p.G.visible=true;p.pr.castShadow=cur;p.rise=Math.min(1,p.rise+dt*.9);const u=p.rise;p.G.position.y=-14*Math.pow(1-u,3);p.pr.scale.y=Math.max(.01,u<1?1-Math.pow(1-u,3)*Math.cos(u*9):1);
   if(p.man){p.man.visible=u>.5&&VZ?.who!==PLOT[k].who;p.hop=Math.max(0,(p.hop||0)-dt);p.man.position.y=p.hop>0?Math.abs(Math.sin(s*8))*.5:0;p.man.rotation.y=.6+Math.sin(s*.7)*.2}
-  if(cur&&k==='ramp'&&S.land[k]&&Math.random()<dt*7)puff(V(22+rnd(9,1),.0,22+rnd(9,-1)),'#e8fbff',1,{s:.1,g:-.2,z:.13,life:1})}
+  if(cur&&k==='ramp'&&S.land[k]&&Math.random()<dt*7)puff(V(24+rnd(9,1),.0,24+rnd(9,-1)),'#e8fbff',1,{s:.1,g:-.2,z:.13,life:1})}
  const q=mode==='land'?PLOT[landK()].at:[0,0];ghost.visible=show&&mode==='land'&&!S.land[landK()];if(ghost.visible){ghost.position.set(q[0],0,q[1]);ghost.material.opacity=.45+.2*Math.sin(s*3)}sunO.x=q[0];sunO.z=q[1];sun.position.set(9+q[0],22,13+q[1]);sun.target.position.copy(sunO);
  if(mode==='land'){const bg=dusk?'linear-gradient(#3b3a7a,#c25a8a 45%,#ff9f5a 75%,#ffd59a)':'linear-gradient(#59c4ea,#c9f0ee 60%,#ffe9b0)';if(g.bg!==bg){g.bg=bg;document.body.style.background=bg}sun.color.set(dusk?'#ff9a6a':'#fff1d0');hemi.intensity=lerp(hemi.intensity,dusk?.4:.56,.05)}else hemi.intensity=.56}
 function shop(){if(walk||mode!=='yard'&&mode!=='menu2')return;const back=mode==='menu2'?g.back:step;mode='menu2';g.back=back;card(`<h2>Tool shed</h2><p>You have $${S.cash-reserved} available${reserved?' ($'+reserved+' set aside for steel)':''}.</p>${Object.entries(UP).map(([k,u])=>`<div class="ln"><div>${u[0]}<small>${u[2]}</small></div><button class="sm ${S.up[k]?'':'go'}" data-b="${k}" ${S.up[k]||S.cash-reserved<u[1]?'disabled':''}>${S.up[k]?'Got it':'$'+u[1]}</button></div>`).join('')}<div class="row"><button id="cl">Back to the yard</button></div>`);document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;if(S.up[k]||S.cash-reserved<UP[k][1])return;S.cash-=UP[k][1];S.up[k]=1;if(!save()){delete S.up[k];S.cash+=UP[k][1];return}ups();jing();shop()});on('cl',()=>{card('');mode='yard'})}
@@ -742,7 +754,7 @@ function showD(){const l=K.look;K.on.fill(1);K.look='cut';paint();K.look=l}
 const RC=new T3.Raycaster(),PL=new T3.Plane(),HP=V(0,0,0);function ray(n,c,ax,off=0){RC.setFromCamera({x:P.x/innerWidth*2-1,y:-((P.y-off)/innerHeight*2-1)},cam);PL.set(n,-c);return RC.ray.intersectPlane(PL,HP)?HP.clone():null}
 const cell=(off)=>{const p=ray(V(0,1,0),KG.position.y+.14,'y',off);if(!p)return null;KG.worldToLocal(p);return{x:p.x/U+W/2-.5,y:-p.z/U+H/2-.5,w:KG.localToWorld(p)}};
 const cv=$('c');cv.addEventListener('pointerdown',e=>{audio();cv.setPointerCapture(e.pointerId);cv.focus({preventScroll:true});P={x:e.clientX,y:e.clientY,d:true,t:e.pointerType,sx:e.clientX,sy:e.clientY,mv:0};g.px=undefined;g.py=undefined;g.lc=null;tap()});
-cv.addEventListener('pointermove',e=>{if(P.d&&(mode==='yard'||mode==='title')){yaw=cl(yaw-(e.clientX-P.x)*.004,-.55,.55)}P.mv=(P.mv||0)+Math.hypot(e.clientX-P.x,e.clientY-P.y);P.x=e.clientX;P.y=e.clientY;P.t=e.pointerType;});
+cv.addEventListener('pointermove',e=>{if(P.d&&(mode==='yard'||mode==='title')&&!(step<0&&landN()&&mode==='yard')&&fingers.size<2){yaw=cl(yaw-(e.clientX-P.x)*.004,-.55,.55)}P.mv=(P.mv||0)+Math.hypot(e.clientX-P.x,e.clientY-P.y);P.x=e.clientX;P.y=e.clientY;P.t=e.pointerType;});
 // The showcase can't be failed: every downward swipe is one clean cut.
 const swipe=()=>{if(mode!=='chop'||!P.d||g.y0===undefined)return;if(g.sw){if(P.y>g.ym)g.ym=P.y;else if(P.y<g.ym-14){g.sw=0;g.y0=P.y}return}if(P.y<g.y0)g.y0=P.y;if(P.y-g.y0>24){g.sw=1;g.ym=P.y;if(!(g.intro>0))g.qd=Math.min(2,(g.qd||0)+1)}};
 cv.addEventListener('pointerdown',()=>{if(mode!=='chop')return;g.sw=0;g.y0=P.y});cv.addEventListener('pointermove',swipe);addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&mode==='chop'&&!e.repeat){g.qd=Math.min(2,(g.qd||0)+1);e.preventDefault()}});
@@ -754,6 +766,11 @@ GIFT.forEach(({n,m})=>{if(m.visible)l.push([s(m.position.clone().add(V(0,.7,0)))
 if(S.kn.length&&step<0)l.push([s(V(-9.3,2.3,-1.8)),mine]);l.sort((a,b)=>a[0]-b[0]);if(l[0][0]<48)return l[0][1]();
 if(step<0&&S.made>0&&!VZ){const k=spot();if(k&&k!=='home'){tone(600,.07,'sine',.06);land(LANDS.indexOf(k))}}}
 $('bShop').onclick=()=>{audio();shop()};$('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent='Sound '+(snd?'on':'off');$('bSnd').setAttribute('aria-pressed',snd);if(snd)audio();else noise(0)};
+cv.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){pinch=span2();P.mv=99}});
+cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;if(!roam())return;
+ if(fingers.size===2){const d=span2();if(pinch>0&&d>0)zoomBy(pinch/d);pinch=d;P.mv=99}else if(fingers.size===1&&P.d&&landN())panBy(dx,dy)});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{fingers.delete(e.pointerId);pinch=0});
+cv.addEventListener('wheel',e=>{if(!roam())return;e.preventDefault();zoomBy(Math.exp(cl(e.deltaY,-120,120)*.0018))},{passive:false});
 // ---------- loop
 const HOT=[[0,'#000000'],[480,'#000000'],[600,'#5a0d05'],[700,'#a51c08'],[780,'#e2410c'],[830,'#ff6f14'],[930,'#ffae3a'],[1050,'#fff0a8']],heatC=T=>{for(let i=1;i<HOT.length;i++)if(T<=HOT[i][0]){const a=HOT[i-1];return col.set(a[1]).lerp(c2.set(HOT[i][1]),(T-a[0])/(HOT[i][0]-a[0]))}return col.set('#fff0a8')};
 const off=()=>P.t==='touch'?46:0;for(let i=0;i<80;i++)HL.push(heatC(470+i*8).clone());
@@ -797,7 +814,7 @@ for(const o of f?.S||[])if(o.t>=0){o.t+=dt;if(f.k==='paper'){const e=o.i?-1:1;o.
 g.old=g.old.filter(o=>{o.v+=dt*26;o.m.position.x+=o.v*dt;o.m.position.y-=Math.max(0,o.m.position.x-FB.x-2.6)*dt*7;if(o.v>17){scene.remove(o.m);return false}return true});
 meter(false);const wt=g.fin||!f?'':DISH[f.k][0],ws=wt&&!g.gap&&!f.done?'Swipe down':'';if(g.wt!==wt+ws){g.wt=wt+ws;tip(wt,ws)}}
 else if(mode==='design'&&P.d){const c=cell(0);if(c){const a=g.lc||c,n=Math.max(1,Math.ceil(Math.hypot(c.x-a.x,c.y-a.y)*1.5));for(let k=0;k<=n;k++){const cx=Math.round(lerp(a.x,c.x,k/n)),cy=Math.round(lerp(a.y,c.y,k/n));for(let u=0;u<2;u++)for(let v=0;v<2;v++){const x=cx+u,y=cy+v;if(x>HX&&x<W-2&&y>=1&&y<H-1)K.keep[ix(x,y)]=g.er?0:1}}g.lc=c;showD()}}
-landTick(dt,s);hintTick(dt);visitTick(dt);GIFT.forEach((q,i)=>q.m.visible=!cs&&mode!=='menu'&&S.lvl>i);if(S.lvl>2&&!cs&&mode==='yard'&&Math.random()<dt*3)puff(V(3.1,1.4,-1),'#fff',1,{s:.2,g:-1.3,z:.18,life:1.4});
+landTick(dt,s);spanTick(!cs&&(mode==='yard'||mode==='land'||mode==='menu2'));hintTick(dt);visitTick(dt);GIFT.forEach((q,i)=>q.m.visible=!cs&&mode!=='menu'&&S.lvl>i);if(S.lvl>2&&!cs&&mode==='yard'&&Math.random()<dt*3)puff(V(3.1,1.4,-1),'#fff',1,{s:.2,g:-1.3,z:.18,life:1.4});
 if(walk){const p=smith.position,dx=walk.x-p.x,dz=walk.z-p.z,d=Math.hypot(dx,dz);if(d<.12){const f=walk.f;walk=null;smith.rotation.y=Math.PI;f()}else{const v=Math.min(d,dt*(calm?60:9.5));p.x+=dx/d*v;p.z+=dz/d*v;smith.rotation.y=Math.atan2(dx,dz)}}
 cooler.visible=!!S.up.esky&&!cs;iceY.visible=!S.up.esky&&!cs&&mode==='yard'&&SEQ[step]==='cold';pressY.visible=!!S.up.press&&!cs;const w=walk?Math.sin(s*16):0;legs[0].rotation.x=w*.8;legs[1].rotation.x=-w*.8;arm.rotation.x=-w*.7;{const q=smith.position,on=q.x>-6.2&&q.x<7.1&&q.z<-1.9;stepY=lerp(stepY,on?.4:0,1-Math.exp(-dt*18));q.y=Math.abs(w)*.12+stepY}smith.visible=cs===''&&!['design','menu','wait'].includes(mode);
 {const q=cat.position,sp=SPOT[cs],ch=!!sp,gx=ch?sp[0]-catB:lidA>0?1.2:-.3,gz=ch?sp[1]:lidA>0?-1:6,dx=gx-q.x,dz=gz-q.z,d=Math.hypot(dx,dz);if(ch)q.set(gx,0,gz);const mv=d>.15&&!ch&&pat<=0&&mode!=='title';if(mv){const v=Math.min(d,dt*3.6);q.x+=dx/d*v;q.z+=dz/d*v}const ry=mv?Math.atan2(dx,dz):mode==='title'?.45:ch?(catB>0?-1.4:sp[2]):lidA>0&&d<.3?2.2:.75;cat.rotation.y+=Math.atan2(Math.sin(ry-cat.rotation.y),Math.cos(ry-cat.rotation.y))*(1-Math.exp(-dt*7));catJ=Math.max(0,catJ-dt);catB=cs==='heat'&&(catB>0||g.ph===2)?Math.min(16,catB+dt*13):0;const nap=cs==='polish';if(nap&&mode==='polish'&&Math.random()<dt*.9)puff(V(q.x+.5,1.3,q.z),'#fff',1,{s:.25,g:-1.1,z:.2,life:1.8});flop=lerp(flop,pat>0||nap?1:0,1-Math.exp(-dt*(pat>0?9:5)));cat.children[0].rotation.z=flop*1.42;tail.rotation.z=flop*1.42;cat.children[0].position.y=flop*.34;tail.position.set(-flop*.45,.6-flop*.3,-.55);q.y=mv?Math.abs(Math.sin(s*13))*.1:catB>0&&catB<16?Math.abs(Math.sin(s*17))*.35:Math.sin(Math.PI*catJ/.6)*1.5}pat-=dt;tail.rotation.y=Math.sin(s*(pat>0?3:1.7))*.45;const cz=mode==='menu';tree.visible=cs!=='grind'&&cs!=='chop';perg.visible=!cs&&mode!=='menu';anvY.visible=cs!=='stack';lidA=Math.max(0,lidA-dt);lid.rotation.x=lerp(lid.rotation.x,lidA>0?-1.25:0,1-Math.exp(-dt*9));if(lidA>.4&&Math.random()<.35)puff(V(4.7+rnd(.8,-.8),2.2,-3),['#fff','#d8d8d8'],1,{s:.5,g:-2.5,z:.2,life:1.3});furnace.visible=gas.visible=!['chop','heat'].includes(cs);if(cs==='grind'){gr1.visible=gr2.visible=false}else ups0();kiln.visible=!!S.up.kiln&&cs!=='chop';fest.visible=!!S.up.fest&&(mode==='yard'||mode==='menu2'||mode==='title');hoist.visible=!['grind','heat','temper','chop'].includes(cs)&&mode!=='title';$('bShop').hidden=mode!=='yard'||!!walk;cat.visible=(!cs||!!SPOT[cs])&&!(cz&&D.t.z>6);
@@ -808,6 +825,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 1:16 am',['Once you own land, drag to look around the neighbourhood. Pinch to zoom.','Wider gaps again, with bridges side to side. A bridge appears when you own both ends.','You can see a whole plot when you visit it.']],
 ['26 December 2026, 1:11 am',['Plots stay a mystery until you buy them.','Neighbours no longer turn up in two places at once.']],
 ['26 December 2026, 1:09 am',['Smaller gaps between the plots.']],
 ['26 December 2026, 1:08 am',['Each plot is its own island again, with the ground blending towards its neighbours.']],
