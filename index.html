@@ -704,12 +704,14 @@ function plotMesh(k){const q=PLOT[k];let o=landG[k];const own=!!S.land[k];if(o&&
  G.position.set(q.at[0],0,q.at[1]);scene.add(G);return o}
 const best5=()=>[...S.kn].sort((a,b)=>b.q-a.q).slice(0,5);
 function stallKnives(o){o.kn.splice(0).forEach(m=>{o.G.remove(m);m.material.dispose();m.dispose()});best5().forEach((k,i)=>{const m=kMesh(),q=newK(null);for(let j=0;j<N;j++)q.on[j]=+k.on[j];Object.assign(q,{h:k.h,pat:k.pat,pin:k.pin,gs:k.gs,steel:steelOf(k),dm:k.dm,found:k.found,look:'done'});q.bev.fill(1);q.pol.fill(1);lows(q);paint(q,m);m.scale.setScalar(.36);m.rotation.set(.5,Math.PI/2,0,'YXZ');m.position.set(-2.4+i*1.3,1.45,-2.85);o.G.add(m);o.kn.push(m)})}
+// You can only buy land that shares a side with your yard or a plot you own, so everything links up.
+const canBuy=k=>SPAN.some(q=>(q.a===k&&(q.c==='yard'||S.land[q.c]))||(q.c===k&&(q.a==='yard'||S.land[q.a])));
 let li=0,dusk=false;const landK=()=>LANDS[li];
 function land(i=li){li=(i+LANDS.length)%LANDS.length;const k=landK(),q=PLOT[k],own=S.land[k],c=landCost();mode='land';g.bg=0;dusk=dusk&&k==='ramp'&&own;look(V(q.at[0],.6,q.at[1]),ISO,28.5,22);if(k==='mkt'&&own){const o=plotMesh(k);stallKnives(o)}
- tip(own?q.n:'???',own?(ready(k)?q.say:q.none):'Buy it to find out what’s here.'+(landN()?'':' Every plot costs the same, and the price goes up by $200 each time you buy.'));
- acts([own?ready(k)?[q.go,collect,'go']:[k==='ramp'?(dusk?'Back to daylight':'Watch the sunset'):'Home',()=>{if(k==='ramp'){dusk=!dusk;tone(dusk?330:520,.6,'sine',.06,dusk?247:660);land(li)}else goHome()},'']:[S.cash<c?'Need $'+c:'Buy for $'+c,buyLand,S.cash<c?'':'go'],...(!own||ready(k)||k==='ramp'?[['Home',goHome,'sm']]:[])])}
+ tip(own?q.n:'???',own?(ready(k)?q.say:q.none):!canBuy(k)?'Too far away for now. Buy a plot beside it first.':'Buy it to find out what’s here.'+(landN()?'':' Every plot costs the same, and the price goes up by $200 each time you buy.'));
+ acts([...(!own&&!canBuy(k)?[]:[own?ready(k)?[q.go,collect,'go']:[k==='ramp'?(dusk?'Back to daylight':'Watch the sunset'):'Home',()=>{if(k==='ramp'){dusk=!dusk;tone(dusk?330:520,.6,'sine',.06,dusk?247:660);land(li)}else goHome()},'']:[S.cash<c?'Need $'+c:'Buy for $'+c,buyLand,S.cash<c?'':'go']]),...(!own||ready(k)||k==='ramp'?[['Home',goHome,'sm']]:[])])}
 const goHome=()=>{dusk=false;hub()};
-function buyLand(){const k=landK(),c=landCost();if(S.land[k])return;if(S.cash<c){pop('$'+(c-S.cash)+' to go');tone(200,.15,'triangle',.08);return}
+function buyLand(){const k=landK(),c=landCost();if(S.land[k]||!canBuy(k))return;if(S.cash<c){pop('$'+(c-S.cash)+' to go');tone(200,.15,'triangle',.08);return}
  const before=JSON.stringify(S);S.cash-=c;S.land[k]=1;if(!save()){S=JSON.parse(before);return}ups();const o=plotMesh(k);o.rise=0;jing();pop('It’s yours!');const[x,z]=PLOT[k].at;for(let i=0;i<5;i++)puff(V(x+rnd(8,-8),1,z+rnd(8,-8)),['#ffd046','#ff7aa8','#7fe3ff','#fff'],22,{s:5});buzz(40);o.hop=2;land(li)}
 function collect(){const k=landK(),q=PLOT[k];if(!ready(k))return;const before=JSON.stringify(S);let msg,sub;S.col[k]=S.made;
  if(k==='mkt'){const m=Math.round(20+best5().reduce((a,n)=>a+18*n.q*(n.found?1.4:STEEL[steelOf(n)][2]),0));S.cash+=m;msg='+$'+m;sub='A good crowd today. Your best knives did the talking.'}
@@ -825,6 +827,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 1:19 am',['You can only buy land beside land you own, so there are no more floating islands. Anything you already bought is still yours.']],
 ['26 December 2026, 1:16 am',['Once you own land, drag to look around the neighbourhood. Pinch to zoom.','Wider gaps again, with bridges side to side. A bridge appears when you own both ends.','You can see a whole plot when you visit it.']],
 ['26 December 2026, 1:11 am',['Plots stay a mystery until you buy them.','Neighbours no longer turn up in two places at once.']],
 ['26 December 2026, 1:09 am',['Smaller gaps between the plots.']],
