@@ -475,7 +475,7 @@ const STEEL={
 const steelOf=k=>k.steel==='damascus'||k.steel==='stainless'?k.steel:'carbon';
 let reserved=0;
 // Tools change how a step looks and sounds, never how hard it is or how it scores.
-const UP={esky:['Dry ice esky',150,'Creeping frost and rolling fog. No room for drinks.'],press:['Hydraulic press',250,'Big squeezes, hissing steam, flying scale.'],saw:['Metal bandsaw',90,'A screaming blade and a stream of sparks.'],belt:['2×72 belt grinder',160,'A bright blue belt and a proper shower of sparks.'],tank:['Steel quench tank',80,'A window on the oil, and a much bigger whoosh.'],kiln:['Heat treat kiln',220,'Glowing coils and a fancy little screen.'],buff:['Bench polisher',110,'A spinning mop that leaves sweeps of light.'],clamp:['Ball-peen hammer',90,'Solid brass. Rings like a bell.'],fest:['Festoon lights',50,'Completely useless. Looks great.']};
+const UP={esky:['Dry ice esky',150,'Creeping frost and rolling fog. No room for drinks.'],press:['Hydraulic press',250,'Big squeezes, hissing steam, flying scale.'],saw:['Metal bandsaw',90,'A screaming blade and a stream of sparks.'],belt:['2×72 belt grinder',160,'A bright blue belt and a proper shower of sparks.'],tank:['Steel quench tank',80,'A window on the oil, and a much bigger whoosh.'],kiln:['Heat treat kiln',220,'Glowing coils and a fancy little screen.'],buff:['Bench polisher',110,'A spinning mop that leaves sweeps of light.'],clamp:['Ball-peen hammer',90,'Solid brass. Rings like a bell.'],fest:['Festoon lights',50,'Turns the backyard into a proper night out.']};
 const HAN=[['Red gum','#a8442a'],['Blackwood','#6b3f26'],['Huon pine','#e5b64f'],['Ebony','#2b2430'],['Bone','#f3ead6'],['Ocean resin','#1f9ed1'],['Pink resin','#ff6fa5'],['Lime resin','#8ede3c'],['Orange resin','#ff7a2b'],['Purple resin','#7d4fe0']],PATS=['Plain','Stripes','Check','Diagonal','Two-tone'],PINS=['#ffd046','#dfe6ee','#d9743a'];
 const NA=['Mango','Sunday','Backyard','Thunder','Lemon','Barbecue','Ragdoll','Magpie','Bindi','Snag','Esky','Pavlova'],NB=['Menace','Whisperer','Destroyer','Express','Special','Legend','Wrangler','Supreme','Bandit','Zinger'];
 let OFF={};try{const o=JSON.parse(localStorage.getItem('bladesmith1.toolsOff'));if(o&&typeof o==='object')OFF=o}catch{}
@@ -921,7 +921,7 @@ function dressTick(dt,s){if(!cs)return;const U=GEAR;
    const T=parseInt($('tip').textContent)||0,t=String(Math.max(0,Math.min(9999,T))).padStart(4,' ');g.led.forEach((d,i)=>d.forEach((x,j)=>x.visible=t[i]!==' '&&SEG[+t[i]][j]==='1'))}}
  if(g.bf){g.bf.position.copy(pad.position);g.bf.position.y+=.12;g.mop.rotation.y+=dt*(P.d?34:7);const a=1-(K.scr?K.scr.reduce((n,v,i)=>n+(K.on[i]&&i%W>HX?v:0),0)/g.n:0);if(mode==='polish'){if(P.d&&Math.random()<dt*22)puff(g.bf.position,['#fff','#fff6da','#bfe6ff'],2,{s:2.2,z:.05,life:.45});const st=Math.floor(a*3);if(st>(g.st0||0)){g.gl=HX;tone(1400+st*250,.3,'sine',.04)}g.st0=st;if(g.gl){g.gl+=dt*70;K.glint=g.gl;if(g.gl>W+5){g.gl=0;K.glint=-9}paint()}}}}
 // ---------- the street party: the big thing to save for
-const PARTY=100000;let PT=null;
+const PARTY=20000;let PT=null;
 const SPOTS=[[-3.5,1.7],[-1.3,-.2],[1.2,-.7],[4.6,.4],[5.7,2.7],[2.9,6.3],[.1,6.4],[-4.2,6.6]];
 const CHAT={'Nan':['I told everyone at bowls you’d make it big.','Have you eaten? You haven’t eaten.'],'Dazza next door':['Snags are nearly done. Nearly.','This is the best street in the country.'],'Auntie Mai':['I brought soup. And more soup.','You’re still too thin.'],'Kev from the boat ramp':['Did I tell you about the flathead?','It was THIS big.'],'The bakery':['Who wants the crusty end?','We made the pavlova. Don’t drop it.'],'The cheese shop':['Nobody touch the brie yet. Okay, now.','It let go of the knife. Beautiful.'],'Chef Lou':['No cooking tonight. Doctor’s orders.','Who taught Dazza to use tongs?'],'A bloke at the markets':['I only came to buy a knife.','Do you do these every week?']};
 const feast=b=>{for(const x of[-1.5,3.3])for(const z of[1.9,3.1])b(x,0,z,.16,1.3,.16,'#8d5a33',.4);b(-1.8,1.3,1.7,5.4,.14,1.8,['#fff','#e23b34'],.36,.01);
@@ -1036,6 +1036,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 10:27 am',['The big one at the bottom of the shed is now $20,000.']],
 ['26 December 2026, 10:23 am',['Thank-yous now sit together in the corner of the yard, clear of the bridges.']],
 ['26 December 2026, 10:20 am',['A tidier yard. The three newest thank-yous are out at a time, and they change as you make more knives.']],
 ['26 December 2026, 10:17 am',['Every tool you own and have switched on now shows in the yard.']],
