@@ -786,6 +786,18 @@ function chat(){ // someone drops by for a yarn, with Marcus or with whoever own
  const here=mode==='land'?landK():null,own=LANDS.filter(k=>S.land[k]);if(here&&!S.land[here])return;const k=here||(own.length&&Math.random()<.4?own[Math.random()*own.length|0]:'yard');
  const busy=own.map(q=>PLOT[q].who),pool=Object.keys(FOLK).filter(n=>!busy.includes(n)&&n!==VZ?.who),n=pool[Math.random()*pool.length|0];if(!n)return;const host=k==='yard'?{m:smith,st:LF.me,L:legs}:{m:landG[k]?.man,st:LF.own[k],L:landG[k]?.man?.userData.L};if(!host.m||!host.st||!host.m.visible)return;
  const m=LF.pp?.[n]||((LF.pp=LF.pp||{})[n]=person(FOLK[n][0])),at=k==='yard'?[0,0]:PLOT[k].at,from={yard:[9.6,1.2],daz:[-1,-9.6],nan:[-9.6,2],ramp:[-9.6,-1.4],mkt:[9.6,3]}[k];m.position.set(at[0]+from[0],0,at[1]+from[1]);m.visible=true; LF.v={m,host,k,home:[at[0]+from[0],at[1]+from[1]],ph:0,t:0,laugh:Math.random()<.5}}
+// Neighbours visiting neighbours: over the bridges, a hello, and home the same way.
+const WAY={'yard-daz':[[-1,9.3],[-1,14.7],[-1.2,25.4]],'yard-nan':[[9.3,2.1],[14.7,2.1],[15.2,1.4],[19,1.4]],'daz-ramp':[[-1.2,25.4],[8,24.4],[9.3,23.4],[14.7,23.4]],'nan-ramp':[[22.8,5],[22.1,9.3],[22.1,14.7]],'mkt-daz':[[-14.7,27],[-9.3,27],[-1.2,25.4]]};
+const bridgeY=(x,z)=>{for(const q of SPAN){const u=((q.ax==='z'?z:x)-q.from)/5,o=(q.ax==='z'?x:z)-q.at;if(u>0&&u<1&&o>-.3&&o<1.9)return .14+.55*Math.sin(u*Math.PI)}return 0};
+function route(a,b){const own=k=>k==='yard'||S.land[k],seen={[a]:[]},q=[a];while(q.length){const k=q.shift();if(k===b)return seen[k];for(const n in WAY){const[f,t]=n.split('-'),o=f===k?t:t===k?f:null;if(!o||!own(o)||seen[o])continue;seen[o]=[...seen[k],...(f===k?WAY[n]:[...WAY[n]].reverse())];q.push(o)}}return null}
+function pop2(){const own=LANDS.filter(k=>S.land[k]&&landG[k]?.man?.visible&&LF.own[k]&&!LF.own[k].busy);if(!own.length)return false;const a=own[Math.random()*own.length|0],to=['yard',...own].filter(k=>k!==a),b=to[Math.random()*to.length|0],w=route(a,b);if(!w)return false;
+ LF.own[a].j=null;LF.trip={a,b,w,i:0,ph:0,t:0,laugh:Math.random()<.5};return true}
+function endTrip(home){const v=LF.trip;if(!v)return;const m=landG[v.a]?.man,h=v.b==='yard'?LF.me:LF.own[v.b];if(h)h.busy=0;if(m){m.rotation.z=0;if(home){const q=PLOT[v.a];m.position.x=q.at[0]+q.stand[0];m.position.z=q.at[1]+q.stand[1]}}LF.trip=null}
+function tripTick(dt,s){const v=LF.trip;if(!v)return;const m=landG[v.a]?.man,L=m?.userData.L;if(!m||!m.visible){endTrip(true);return}
+ const yd=v.b==='yard',h=yd?smith:landG[v.b]?.man,st=yd?LF.me:LF.own[v.b],off=!h?.visible||yd&&(walk||VZ);m.position.y+=bridgeY(m.position.x,m.position.z);m.rotation.x=0;
+ if(v.ph===0){if(v.i<v.w.length){if(amble(m,L,...v.w[v.i],2.9,dt,s))v.i++;return}if(off){v.ph=2;v.i=v.w.length-1;return}st.busy=1;const dx=m.position.x-h.position.x,dz=m.position.z-h.position.z,d=Math.hypot(dx,dz)||1;if(d<1.75||amble(m,L,h.position.x+dx/d*1.7,h.position.z+dz/d*1.7,2.9,dt,s))v.ph=1}
+ else if(v.ph===1){L[0].rotation.x=L[1].rotation.x=0;if(!off){const a=Math.atan2(h.position.x-m.position.x,h.position.z-m.position.z);turn(m,a,dt);turn(h,a+Math.PI,dt);const w=v.t%2.4<1.2?m:h;w.position.y+=Math.abs(Math.sin(s*7))*.07;w.rotation.z=Math.sin(s*3.5)*.05;if(v.t<.8)m.position.y+=Math.abs(Math.sin(v.t*7.8))*.3;if(v.laugh&&v.t>4){const y=Math.abs(Math.sin(s*9))*.2;m.position.y+=y;h.position.y+=y}}if((v.t+=dt)>6.2||off){v.ph=2;v.i=v.w.length-1;st.busy=0;st.j=null;st.t=1;m.rotation.z=0;if(h)h.rotation.z=0}}
+ else if(v.i>=0){if(amble(m,L,...v.w[v.i],2.9,dt,s))v.i--}else{LF.own[v.a].j=null;LF.own[v.a].t=.6;LF.trip=null}}
 function endChat(){const v=LF.v;if(!v)return;v.m.visible=false;v.host.st.busy=0;LF.v=null}
 function chatTick(dt,s){const v=LF.v;if(!v)return;const m=v.m,L=m.userData.L,h=v.host.m;m.position.y=0;if(!h.visible||v.k==='yard'&&(walk||VZ)){endChat();return}
  if(v.ph===0){const dx=m.position.x-h.position.x,dz=m.position.z-h.position.z,d=Math.hypot(dx,dz);if(d<4)v.host.st.busy=1;if(d<1.75||amble(m,L,h.position.x+dx/d*1.7,h.position.z+dz/d*1.7,2.7,dt,s)){v.ph=1;v.t=0;v.host.st.busy=1}}
@@ -805,9 +817,9 @@ function lifeTick(dt,s){const on=!cs&&(mode==='yard'||mode==='land'||mode==='men
  if(LF.wind>.6&&!calm&&Math.random()<dt*5*LF.wind)puff(V(C.t.x-9,rnd(5,.6),C.t.z+rnd(9,-5)),['#6cc45c','#d9a441','#c9774a'],1,{s:.5,vx:8,g:.5,z:.17,life:2.4});
  // people
  if(mode!=='menu2'){if((mode==='yard'&&step<0||mode==='land')&&!walk&&!VZ){smith.position.y=smith.position.z<-1.9&&smith.position.x<7.1&&smith.position.x>-6.2?.4:0;potter(LF.me,smith,legs,YARD,0,0,dt,s,mode==='yard')}else{smith.rotation.x=smith.rotation.z=0;LF.me.j=null;LF.me.busy=0}
-  for(const k of LANDS){const g0=landG[k];if(!S.land[k]||!g0?.man?.visible)continue;const st=LF.own[k]=LF.own[k]||{t:rnd(3,.5)};potter(st,g0.man,g0.man.userData.L,DOES[k],...PLOT[k].at,dt,s,mode==='land'&&landK()===k)}
-  if(!LF.v&&(LF.talk-=dt)<=0){LF.talk=rnd(26,13);if(!VZ&&!walk&&step<0&&!hintOn)chat()}}
- chatTick(dt,s);
+  for(const k of LANDS){const g0=landG[k];if(!S.land[k]||!g0?.man?.visible)continue;const st=LF.own[k]=LF.own[k]||{t:rnd(3,.5)};if(LF.trip?.a!==k)potter(st,g0.man,g0.man.userData.L,DOES[k],...PLOT[k].at,dt,s,mode==='land'&&landK()===k)}
+  if(!LF.v&&!LF.trip&&(LF.talk-=dt)<=0){LF.talk=rnd(22,10);if(!VZ&&!walk&&step<0){if(Math.random()>.65||!pop2())chat()}}}
+ chatTick(dt,s);tripTick(dt,s);
  // animals and odd goings-on
  LF.cr=LF.cr.filter(c=>{if(c.tick(dt,s))return true;LF.g.remove(c.m);c.m.traverse(m=>{if(m.isInstancedMesh){m.material.dispose();m.dispose()}});return false});
  if(LF.ball&&!LF.ball.tick(dt)){LF.g.remove(LF.ball.m);LF.ball=null}
@@ -930,6 +942,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 1:44 am',['Neighbours wander over the bridges to say hello to each other, and to Marcus.']],
 ['26 December 2026, 1:42 am',['No more speech bubbles. The neighbours let their feet do the talking.']],
 ['26 December 2026, 1:40 am',['Visiting a plot no longer locks you in. Drag, zoom or start an order from anywhere.']],
 ['26 December 2026, 1:31 am',['The street’s come alive. Neighbours potter about, drop by and have a yarn.','Birds, a dog, a lizard and butterflies come and go. Some of them don’t mind being tapped.','Sun, cloud, wind and rain, and a rainbow if you’re lucky.','Odd things happen now and then. Keep an eye on the barbie.']],
