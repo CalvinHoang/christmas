@@ -525,7 +525,7 @@ const card=(h,low)=>{$('mod').hidden=!h;$('mod').className=low?'low':'';$('mod')
 const star=q=>{const n=q>=.92?5:q>=.78?4:q>=.6?3:q>=.4?2:1;return'★'.repeat(n)+'☆'.repeat(5-n)};
 let cs='';const tools=()=>{for(const t of[jig,wheel,pad,mag,band,...PROPS])t.visible=false;(g.ob||[]).forEach(o=>{scene.remove(o);o.traverse(m=>{if(m.isInstancedMesh||m.isMesh){m.material.dispose();m.dispose&&m.dispose()}})});g.ob=[];$('hp').innerHTML='';noise(0);meter(false)};
 const pose=(p,up,s=1)=>{KG.visible=true;KG.position.copy(p);KG.rotation.set(up?Math.PI/2:0,0,0);KG.scale.setScalar(s);KM.material.emissive.set(0)};
-function hub(){cs='';mode='yard';step=-1;tools();yard();KG.visible=false;arrow.visible=false;ups();document.body.style.background=['','linear-gradient(#ff9f6b,#ffd59a 60%,#ffeec4)','linear-gradient(#4b4aa8,#d06fa8 60%,#ffb98a)'][S.made%3];sun.color.set(['#fff1d0','#ffd09a','#e7b3ff'][S.made%3]);
+function hub(stay){cs='';mode='yard';step=-1;tools();if(stay!==true)yard();KG.visible=false;arrow.visible=false;ups();document.body.style.background=['','linear-gradient(#ff9f6b,#ffd59a 60%,#ffeec4)','linear-gradient(#4b4aa8,#d06fa8 60%,#ffb98a)'][S.made%3];sun.color.set(['#fff1d0','#ffd09a','#e7b3ff'][S.made%3]);
 {const o=orderNow();tip(o.rep?'Certified mogger':`Order ${S.lvl+1} of 8`,`${o.who} wants a ${FORM[o.form].n.toLowerCase()}.`)}
 const l=[];l.push(['See the order',order,'go']);if(S.made)l.push(['Design my own',design,'']);if(S.kn.length)l.push(['My knives',mine]);acts(l)}
 function order(){const o=orderNow();mode='menu';tip('');acts([]);K=newK(form(o.form));K.on.set(K.keep);K.gs=GK[o.form];K.look='done';K.bev.fill(1);K.pol.fill(1);lows(K);paint();card(`<h2>${o.who}</h2><p>“${o.line}”</p><p>${FORM[o.form].n}, ${GS[GK[o.form]][0].toLowerCase()}.</p>${reqs(o)}<div class="row"><button class="go" id="ok">Make it</button><button id="no">Back</button></div>`,1);pose(V(0,4,3),1,1.15);hero(V(0,4,3));on('ok',()=>{card('');begin(form(o.form),{...o,gs:GK[o.form]})});on('no',()=>{card('');hub()})}
@@ -715,7 +715,7 @@ const canBuy=k=>SPAN.some(q=>(q.a===k&&(q.c==='yard'||S.land[q.c]))||(q.c===k&&(
 let li=0,dusk=false;const landK=()=>LANDS[li];
 function land(i=li){li=(i+LANDS.length)%LANDS.length;const k=landK(),q=PLOT[k],own=S.land[k],c=landCost();mode='land';g.bg=0;dusk=dusk&&k==='ramp'&&own;look(V(q.at[0],.6,q.at[1]),ISO,28.5,22);if(k==='mkt'&&own){const o=plotMesh(k);stallKnives(o)}
  tip(own?q.n:'???',own?(ready(k)?q.say:q.none):!canBuy(k)?'Too far away for now. Buy a plot beside it first.':'Buy it to find out what’s here.'+(landN()?'':' Every plot costs the same, and the price goes up by $200 each time you buy.'));
- acts([...(!own&&!canBuy(k)?[]:[own?ready(k)?[q.go,collect,'go']:[k==='ramp'?(dusk?'Back to daylight':'Watch the sunset'):'Home',()=>{if(k==='ramp'){dusk=!dusk;tone(dusk?330:520,.6,'sine',.06,dusk?247:660);land(li)}else goHome()},'']:[S.cash<c?'Need $'+c:'Buy for $'+c,buyLand,S.cash<c?'':'go']]),...(!own||ready(k)||k==='ramp'?[['Home',goHome,'sm']]:[])])}
+ acts([...(!own&&!canBuy(k)?[]:[own?ready(k)?[q.go,collect,'go']:[k==='ramp'?(dusk?'Back to daylight':'Watch the sunset'):'Home',()=>{if(k==='ramp'){dusk=!dusk;tone(dusk?330:520,.6,'sine',.06,dusk?247:660);land(li)}else goHome()},'']:[S.cash<c?'Need $'+c:'Buy for $'+c,buyLand,S.cash<c?'':'go']]),...(own?[['See the order',()=>{dusk=false;sun.color.set('#fff1d0');order()},'']]:[]),...(!own||ready(k)||k==='ramp'?[['Home',goHome,'sm']]:[])])}
 const goHome=()=>{dusk=false;hub()};
 function buyLand(){const k=landK(),c=landCost();if(S.land[k]||!canBuy(k))return;if(S.cash<c){pop('$'+(c-S.cash)+' to go');tone(200,.15,'triangle',.08);return}
  const before=JSON.stringify(S);S.cash-=c;S.land[k]=1;if(!save()){S=JSON.parse(before);return}ups();const o=plotMesh(k);o.rise=0;jing();pop('It’s yours!');const[x,z]=PLOT[k].at;for(let i=0;i<5;i++)puff(V(x+rnd(8,-8),1,z+rnd(8,-8)),['#ffd046','#ff7aa8','#7fe3ff','#fff'],22,{s:5});buzz(40);o.hop=2;land(li)}
@@ -741,7 +741,7 @@ const up2=k=>k==='yard'||!!S.land[k]&&landG[k]?.rise>.8;
 function spanTick(show){for(const q of SPAN){const on=show&&up2(q.a)&&up2(q.c);if(on&&!q.m){q.m=model(b=>bridge(b,q.ax,q.at,q.from));scene.add(q.m)}if(q.m)q.m.visible=on}}
 // Looking around: drag to pan once you own land, pinch or scroll to zoom.
 const fingers=new Map();let pinch=0;const roam=()=>mode==='yard'&&step<0&&!walk&&!VZ;
-function panBy(dx,dy){const u=(cam.right-cam.left)/innerWidth*.7071,f=dy*u/.528,xs=[0],zs=[0];for(const k of LANDS)if(S.land[k]){xs.push(PLOT[k].at[0]);zs.push(PLOT[k].at[1])}
+function panBy(dx,dy){const u=(cam.right-cam.left)/innerWidth*.7071,f=dy*u/.528,xs=[0,C.t.x],zs=[0,C.t.z];for(const k of LANDS)if(S.land[k]){xs.push(PLOT[k].at[0]);zs.push(PLOT[k].at[1])}
  const x=cl(C.t.x-dx*u-f,Math.min(...xs)-4,Math.max(...xs)+4),z=cl(C.t.z+dx*u-f,Math.min(...zs)-4,Math.max(...zs)+4);C.t.x=D.t.x=x;C.t.z=D.t.z=z}
 function zoomBy(f){const w=cl(D.w*f,13,landN()?64:30);D.h=C.h=D.h*w/D.w;D.w=C.w=w}
 const span2=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -868,7 +868,7 @@ cv.addEventListener('pointermove',e=>{if(P.d&&(mode==='yard'||mode==='title')&&!
 // The showcase can't be failed: every downward swipe is one clean cut.
 const swipe=()=>{if(mode!=='chop'||!P.d||g.y0===undefined)return;if(g.sw){if(P.y>g.ym)g.ym=P.y;else if(P.y<g.ym-14){g.sw=0;g.y0=P.y}return}if(P.y<g.y0)g.y0=P.y;if(P.y-g.y0>24){g.sw=1;g.ym=P.y;if(!(g.intro>0))g.qd=Math.min(2,(g.qd||0)+1)}};
 cv.addEventListener('pointerdown',()=>{if(mode!=='chop')return;g.sw=0;g.y0=P.y});cv.addEventListener('pointermove',swipe);addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&mode==='chop'&&!e.repeat){g.qd=Math.min(2,(g.qd||0)+1);e.preventDefault()}});
-const rel=()=>{if(!P.d)return;P.d=false;strike();if(mode==='land'&&Math.abs(P.x-P.sx)>50)land(li+(P.x<P.sx?1:-1));g.lc=null;if(P.mv<12){if(mode==='yard')tapY();else if(mode==='land')tapLand();else if(mode==='party')boom(rnd(8,-8),rnd(10.5,7.5),rnd(-3,-9))}noise(0)};cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+const rel=()=>{if(!P.d)return;P.d=false;strike();g.lc=null;if(P.mv<12){if(mode==='yard')tapY();else if(mode==='land')tapLand();else if(mode==='party')boom(rnd(8,-8),rnd(10.5,7.5),rnd(-3,-9))}noise(0)};cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&mode==='yard'&&step>=0&&e.target.tagName!=='BUTTON')stroll()});
 let lidA=0,flop=0,spin=.15,hop=0,pat=0;function tapY(){const s=v=>{const a=v.clone().project(cam);return Math.hypot((a.x+1)/2*innerWidth-P.x,(1-a.y)/2*innerHeight-P.y)};const l=[];if(step>=0&&arrow.visible)l.push([s(arrow.position)-12,stroll]);
 l.push([s(V(4.7,2,-2.8)),()=>{lidA=3.2;tone(320,.12,'triangle',.12,180);for(let i=0;i<8;i++)tone(3000+rnd(1500),.05,'square',.008,0,.3+i*.17)}],[s(anvY.position.clone()),()=>{ring(.6);puff(anvY.position,['#ffd046','#fff'],10,{s:2.5,z:.08})}]);l.push([s(cat.position.clone().add(V(0,.8,0))),()=>{pat=2.6;tone(620,.28,'sine',.09,880);tone(860,.3,'sine',.07,520,.2);for(let i=0;i<14;i++)tone(48,.07,'triangle',.09,42,.5+i*.09);puff(cat.position.clone().add(V(0,1.5,0)),'#ff8fb3',9,{s:1.2,g:-1.5,z:.18})}],[s(hoist.position.clone().add(V(0,2.8,0))),()=>{spin=9;tone(300,.5,'sine',.06,700)}],[s(tree.position.clone().add(V(0,3.6,0))),()=>{puff(tree.position.clone().add(V(.6,3,.6)),'#ff9d6e',14,{s:2.2,z:.32,life:2});tone(250,.12,'triangle',.1,120)}],[s(kook.position.clone().add(V(0,.6,0))),()=>{hop=1.6;for(let i=0;i<9;i++)tone(520+(i%2)*170-i*12,.1,'sawtooth',.05,430,i*.12)}],[s(bucket.position.clone().add(V(0,.8,0))),()=>{puff((S.up.tank?tank:bucket).position.clone().add(V(0,1,0)),'#8a551d',16,{s:2});tone(180,.15,'sine',.12,90)}]);
@@ -877,10 +877,12 @@ if(LF.ball?.wait>0)l.push([s(LF.ball.m.position)-20,()=>LF.ball.back()]);for(con
 if(step<0&&S.made>0&&!VZ){const k=spot();if(k&&k!=='home'){tone(600,.07,'sine',.06);land(LANDS.indexOf(k))}}}
 $('bShop').onclick=()=>{audio();shop()};$('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent='Sound '+(snd?'on':'off');$('bSnd').setAttribute('aria-pressed',snd);if(snd)audio();else noise(0)};
 cv.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){pinch=span2();P.mv=99}});
-cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;if(!roam())return;
- if(fingers.size===2){const d=span2();if(pinch>0&&d>0)zoomBy(pinch/d);pinch=d;P.mv=99}else if(fingers.size===1&&P.d&&landN())panBy(dx,dy)});
+cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;if(!roam()&&mode!=='land')return;
+ // Dragging away from a plot just carries on looking around.
+ if(mode==='land'&&fingers.size===1&&P.d&&P.mv>12){dusk=false;hub(true)}
+ if(fingers.size===2){const d=span2();if(pinch>0&&d>0)zoomBy(pinch/d);pinch=d;P.mv=99}else if(fingers.size===1&&P.d&&mode==='yard'&&(landN()||Math.abs(C.t.x)+Math.abs(C.t.z)>2))panBy(dx,dy)});
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{fingers.delete(e.pointerId);pinch=0});
-cv.addEventListener('wheel',e=>{if(!roam())return;e.preventDefault();zoomBy(Math.exp(cl(e.deltaY,-120,120)*.0018))},{passive:false});
+cv.addEventListener('wheel',e=>{if(!roam()&&mode!=='land')return;e.preventDefault();zoomBy(Math.exp(cl(e.deltaY,-120,120)*.0018))},{passive:false});
 // ---------- loop
 const HOT=[[0,'#000000'],[480,'#000000'],[600,'#5a0d05'],[700,'#a51c08'],[780,'#e2410c'],[830,'#ff6f14'],[930,'#ffae3a'],[1050,'#fff0a8']],heatC=T=>{for(let i=1;i<HOT.length;i++)if(T<=HOT[i][0]){const a=HOT[i-1];return col.set(a[1]).lerp(c2.set(HOT[i][1]),(T-a[0])/(HOT[i][0]-a[0]))}return col.set('#fff0a8')};
 const off=()=>P.t==='touch'?46:0;for(let i=0;i<80;i++)HL.push(heatC(470+i*8).clone());
@@ -935,6 +937,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 1:40 am',['Visiting a plot no longer locks you in. Drag, zoom or start an order from anywhere.']],
 ['26 December 2026, 1:31 am',['The street’s come alive. Neighbours potter about, drop by and have a yarn.','Birds, a dog, a lizard and butterflies come and go. Some of them don’t mind being tapped.','Sun, cloud, wind and rain, and a rainbow if you’re lucky.','Odd things happen now and then. Keep an eye on the barbie.']],
 ['26 December 2026, 1:25 am',['Something big to save for. Have a look at the bottom of the Tool shed.']],
 ['26 December 2026, 1:19 am',['You can only buy land beside land you own, so there are no more floating islands. Anything you already bought is still yours.']],
