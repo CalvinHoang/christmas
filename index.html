@@ -37,7 +37,7 @@ input{font:700 18px Nunito,sans-serif;color:var(--ink);background:#fff;border:3p
 <div id="shade" hidden></div><div id="drw" role="dialog" aria-label="Menu" inert><button id="bSnd" aria-pressed="true">Sound on</button><button id="dStat">Stats</button><button id="dExp">Export save</button><button id="dImp">Import save</button><button id="dOld">Old saves</button><button id="dPat">Patch notes</button><p id="dNote" hidden>Finish this knife to use the rest.</p><button id="dX" class="go">Close</button></div>
 <div id="pop" class="b" aria-hidden="true"></div>
 <div id="mod"><div class="card"><h1>Mogging Marcus</h1><p>Warming up the furnace…</p></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),T3=window.THREE,rnd=(a=1,b=0)=>b+Math.random()*(a-b),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -956,7 +956,7 @@ function partyTick(dt,s){if(!PT)return;const q=PT;q.t+=dt;q.nx-=dt;
  smith.rotation.y=.8+Math.sin(s*3.9)*.6;arm.rotation.x=-2.4+Math.sin(s*7.85)*.4;lidA=1;
  if(q.kn){q.kn.position.set(.9,5.6+Math.sin(s*1.6)*.15,2.5);q.kn.rotation.set(Math.PI/2,0,0);q.kn.rotation.order='YXZ';q.kn.rotation.y=.78+Math.sin(s*.8)*.7}
  if(Math.random()<dt*.75)boom(rnd(9,-9),rnd(10.5,7.5),rnd(-3,-9));if(catJ<=0&&Math.random()<dt*.5)catJ=.6;
- if((q.say-=dt)<=0){q.say=4.2;const w=q.who[q.si++%q.who.length],r2=S.kn.length?S.kn[Math.random()*S.kn.length|0].name:'',l=CHAT[w.n];tip(w.n,r2&&q.si%3===0?'I still think about '+r2+'. What a knife.':l[(q.si/q.who.length|0)%l.length])}}
+ if((q.say-=dt)<=0){q.say=4.2;const w=q.who[q.si++%q.who.length],r2=S.kn.length?S.kn[Math.random()*S.kn.length|0].name:'',l=CHAT[w.n];tip(w.n,r2&&q.si%3===0?'I still think about '+esc(r2)+'. What a knife.':l[(q.si/q.who.length|0)%l.length])}}
 const sunO=V(0,0,0);scene.add(sun.target);
 function landTick(dt,s){const show=!cs&&(mode==='yard'||mode==='land'||mode==='menu2'||mode==='party');
  for(const k of LANDS){const o=landG[k];if(!show||!S.land[k]){if(o){o.G.visible=false;if(o.man)o.man.visible=false}continue}const p=plotMesh(k),cur=mode==='land'&&k===landK();{const[ax,az]=PLOT[k].at,ex=ax-C.t.x,ez=az-C.t.z;p.G.visible=Math.abs(ex-ez)*.7071<(cam.right-cam.left)/2+16&&Math.abs(ex+ez)*.374<(cam.top-cam.bottom)/2+16}p.pr.castShadow=cur;p.rise=Math.min(1,p.rise+dt*.9);const u=p.rise;p.G.position.y=-14*Math.pow(1-u,3);p.pr.scale.y=Math.max(.01,u<1?1-Math.pow(1-u,3)*Math.cos(u*9):1);
@@ -1080,6 +1080,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 2:16 pm',['The game now loads everything it needs to run from its own site.','Imported saves are handled more safely.']],
 ['26 December 2026, 1:52 pm',['Clearer wording on one of the bonuses.']],
 ['26 December 2026, 1:50 pm',['Stats and patch notes are now only in the menu.']],
 ['26 December 2026, 1:45 pm',['Stats now show time played and money made.']],
