@@ -157,7 +157,7 @@ function damascus(x,y,dm){
 // Found things. Scrap becomes a one-off blade, and the rest become handles.
 const SCRAP={file:['Old file','The teeth still show along the spine.'],spring:['Ute leaf spring','Tough, with rust baked in.'],chain:['Motorbike chain','Forged flat, with the links showing through.']};
 const RARE={mango:['Mango wood',['#c9772e','#8f4a1c'],5],lemon:['Lemon wood',['#ecd06a','#b98f2c'],5],rose:['Rose burl',['#d0607a','#7d2f42'],5],drift:['Driftwood',['#b3ac9d','#7b756a'],6],pearl:['Oyster pearl',['#f1f6f4','#a9cbe2'],5],glass:['Sea glass',['#66c9a8','#2f8f86'],6]};
-const PERK={soup:['Mai’s soup','If a step goes wrong, have some and carry on.'],book:['A good word from Lou','Your next knife pays half as much again.'],board:['A cheese board','Your next extras pay double.']};
+const PERK={soup:['Mai’s soup','If a step goes wrong, have some and carry on.'],book:['A good word from Lou','Your next knife pays 50% extra.'],board:['A cheese board','Your next extras pay double.']};
 const scrapCol=(t,x,y)=>t==='file'?((x+y)%4===0||(x-y+80)%4===0?'#2f343d':'#828b97'):t==='spring'?['#5e3322','#8a4b2c','#a8623a','#744026'][Math.floor(2+1.9*Math.sin(x*.5+Math.sin(y*.9)*1.6))]:(()=>{const c=(x+(y%8<4?0:4))%8,q=y%4;return (c===0||c===7)?'#2c3546':q===0||q===3?'#dbe6f0':c>2&&c<5?'#2c3546':'#8d9cb0'})();
 const MIR=['#ffffff','#d6efff','#86c1ea','#3f7fae','#c4e6f8','#f4fcff'];
 const hcol=(k,x,y)=>{const t=k.pat===5?(Math.sin(x*.8+Math.sin(y*.9)*2.1)+Math.sin(y*1.2-x*.3)>.35?1:0):k.pat===6?((y+(Math.sin(x*.55)>.1?1:0))%3===0?1:0):k.pat===1?(x>>1)&1:k.pat===2?((x>>1)+(y>>1))&1:k.pat===3?((x+y)>>1)&1:k.pat===4?(x>12?1:0):0;return k.h[t]};
@@ -1080,6 +1080,7 @@ const e=calm?1:1-Math.exp(-dt*5);C.t.lerp(D.t,e);C.d.lerp(D.d,e).normalize();C.w
 const size=()=>R.setSize(innerWidth,innerHeight,false);addEventListener('resize',size);size();
 // Newest first. Sydney time. Add an entry here with every update.
 const PATCH=[
+['26 December 2026, 1:52 pm',['Clearer wording on one of the bonuses.']],
 ['26 December 2026, 1:50 pm',['Stats and patch notes are now only in the menu.']],
 ['26 December 2026, 1:45 pm',['Stats now show time played and money made.']],
 ['26 December 2026, 1:40 pm',['The cat has found somewhere warm to sit.']],
